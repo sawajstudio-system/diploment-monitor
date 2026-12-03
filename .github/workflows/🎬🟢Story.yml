@@ -1,0 +1,204 @@
+name: "🎬🟢Story"
+
+on:
+  workflow_dispatch:
+    inputs:
+      send_telegram:
+        description: "Telegram par video aur status bhejein?"
+        type: boolean
+        required: true
+        default: true
+      debug_tail:
+        description: "Telegram message mein kitne characters tak JSON/log dikhayein?"
+        type: string
+        required: false
+        default: "1800"
+
+concurrency:
+  group: sawaj-story-render
+  cancel-in-progress: false
+
+jobs:
+  render_story:
+    name: "🎥 Render Story Video"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      GH_TOKEN: ${{ secrets.TOKEN_GITHUB || github.token }}
+      TARGET_REPO: "${{ github.repository_owner }}/Development"
+      SEND_TELEGRAM: ${{ inputs.send_telegram }}
+      DEBUG_TAIL: ${{ inputs.debug_tail }}
+      APP_LANG: "trilingual"
+
+      TELEGRAM_API_REPORT_TOKEN: ${{ secrets.TELEGRAM_API_REPORT_TOKEN }}
+      TELEGRAM_API_REPORT_CHAT_ID: ${{ secrets.TELEGRAM_API_REPORT_CHAT_ID }}
+
+      GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+      GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+      GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+      GDRIVE_F_LONG_ID: ${{ secrets.GDRIVE_F_LONG_ID }}
+      GDRIVE_F_SHORT_ID: ${{ secrets.GDRIVE_F_SHORT_ID }}
+      GDRIVE_F_STORY_ID: ${{ secrets.GDRIVE_F_STORY_ID }}
+      GDRIVE_F_RECYCLE_ID: ${{ secrets.GDRIVE_F_RECYCLE_ID }}
+
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ANGES_API_KEY: ${{ secrets.ANGES_API_KEY }}
+      HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+
+    steps:
+      - name: "1. Install FFmpeg, Fonts & Python Packages"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            fonts-noto \
+            fonts-noto-core \
+            fonts-noto-cjk \
+            fonts-noto-color-emoji \
+            fonts-dejavu-core \
+            fontconfig \
+            python3-pil
+          sudo fc-cache -f -v >/dev/null 2>&1 || true
+
+          python -m pip install --upgrade pip
+          pip install --quiet requests edge-tts Pillow mutagen numpy PyYAML
+
+      - name: "2. Clone Development Repo"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          WORK_DIR="$GITHUB_WORKSPACE/dev_repo"
+          rm -rf "$WORK_DIR"
+          AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" \
+            clone --depth 1 "https://github.com/${TARGET_REPO}.git" "$WORK_DIR"
+          unset AUTH_B64
+
+      - name: "3. Resolve Video Directory & Render Story Video"
+        id: render_step
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          REPO_DIR="$GITHUB_WORKSPACE/dev_repo"
+          ROOT_POINTER="$REPO_DIR/.video_root_path"
+
+          if [[ -f "$ROOT_POINTER" ]]; then
+            CAND_DIR="$(cat "$ROOT_POINTER")"
+          elif [[ -d "$REPO_DIR/Sawaj studio/video" ]]; then
+            CAND_DIR="$REPO_DIR/Sawaj studio/video"
+          else
+            CAND_DIR="$REPO_DIR/video"
+          fi
+
+          if [[ ! -d "$CAND_DIR" ]]; then
+            echo "Error: Video directory not found: $CAND_DIR" >&2
+            exit 1
+          fi
+
+          cd "$CAND_DIR"
+          echo "video_dir=$PWD" >> "$GITHUB_OUTPUT"
+          export PYTHONPATH="$PWD:$PWD/bot:$PWD/bot/video_worker"
+          export APP_LANG="trilingual"
+
+          LOG_FILE="$RUNNER_TEMP/story_render.log"
+          set +e
+          python -u main.py story --lang "${APP_LANG}" 2>&1 | tee "$LOG_FILE"
+          PY_RC=${PIPESTATUS[0]}
+          set -e
+
+          OUT_JSON="$(tail -n 25 "$LOG_FILE" | grep -E '^\s*\{.*\}\s*$' | tail -n 1 || true)"
+          if [[ -z "$OUT_JSON" ]]; then
+            OUT_JSON="$(tail -c 1800 "$LOG_FILE")"
+          fi
+
+          echo "$OUT_JSON" > "$RUNNER_TEMP/story_summary.txt"
+          echo "=== Story Render Summary ==="
+          cat "$RUNNER_TEMP/story_summary.txt"
+
+          if [[ "$PY_RC" -ne 0 ]]; then
+            echo "Error: main.py story exited with code $PY_RC" >&2
+            exit "$PY_RC"
+          fi
+
+          if [[ -n "$OUT_JSON" ]] && echo "$OUT_JSON" | grep -q '"status"'; then
+            if ! echo "$OUT_JSON" | grep -qE '"status"\s*:\s*"ok"'; then
+              echo "Error: Render status is not ok -> $OUT_JSON" >&2
+              exit 1
+            fi
+          fi
+
+      - name: "4. Notify Telegram (Success or Failure)"
+        if: always() && env.SEND_TELEGRAM == 'true'
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RENDER_VIDEO_DIR: ${{ steps.render_step.outputs.video_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN="${TELEGRAM_API_REPORT_TOKEN:-}"
+          CHAT_ID="${TELEGRAM_API_REPORT_CHAT_ID:-}"
+          if [[ -z "$TOKEN" || -z "$CHAT_ID" ]]; then
+            echo "Telegram secrets not configured; skipping notification."
+            exit 0
+          fi
+
+          TAIL_LEN="${DEBUG_TAIL:-1800}"
+          if ! [[ "$TAIL_LEN" =~ ^[0-9]+$ ]]; then
+            TAIL_LEN=1800
+          fi
+
+          if [[ -f "$RUNNER_TEMP/story_summary.txt" ]]; then
+            SUMMARY="$(tail -c "$TAIL_LEN" "$RUNNER_TEMP/story_summary.txt")"
+          elif [[ -f "$RUNNER_TEMP/story_render.log" ]]; then
+            SUMMARY="$(tail -c "$TAIL_LEN" "$RUNNER_TEMP/story_render.log")"
+          else
+            SUMMARY="Job status: ${JOB_STATUS}"
+          fi
+
+          STATUS_ICON="🎬"
+          [[ "${JOB_STATUS}" != "success" ]] && STATUS_ICON="⚠️"
+
+          MSG_TEXT="${STATUS_ICON} Sawaj Studio (story | ${JOB_STATUS}): ${SUMMARY}"
+
+          curl -fsS --max-time 30 -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            -d "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${MSG_TEXT}" >/dev/null || true
+
+          VIDEO_DIR="${RENDER_VIDEO_DIR:-}"
+          if [[ -n "$VIDEO_DIR" && -d "$VIDEO_DIR" ]]; then
+            shopt -s nullglob
+            for img in "$VIDEO_DIR"/bot/video_worker/temp_12/*story*_overlay.png "$VIDEO_DIR"/temp_12/*story*_overlay.png; do
+              [[ -f "$img" ]] && curl -fsS --max-time 60 -X POST "https://api.telegram.org/bot${TOKEN}/sendPhoto" \
+                -F "chat_id=${CHAT_ID}" \
+                -F "photo=@${img}" \
+                -F "caption=Frame Preview (story)" >/dev/null || true
+            done
+
+            for vid in "$VIDEO_DIR"/bot/video_worker/temp_12/*story*_output.mp4 "$VIDEO_DIR"/temp_12/*story*_output.mp4; do
+              [[ -f "$vid" ]] && curl -fsS --max-time 240 -X POST "https://api.telegram.org/bot${TOKEN}/sendVideo" \
+                -F "chat_id=${CHAT_ID}" \
+                -F "video=@${vid}" \
+                -F "caption=Sawaj Studio Video (story)" >/dev/null || true
+            done
+            shopt -u nullglob
+          fi
+
+      - name: "5. Cleanup Workspace"
+        if: always()
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/dev_repo" "$RUNNER_TEMP/story_render.log" "$RUNNER_TEMP/story_summary.txt" 2>/dev/null || true
