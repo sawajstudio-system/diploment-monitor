@@ -43,21 +43,21 @@ jobs:
             clone "https://github.com/${TARGET_REPO}.git" "$WORK_DIR"
           unset AUTH_B64
 
-      - name: "3. Delete Old System & Generate Clean Structure (No Numbers)"
+      - name: "3. Delete Old System & Generate Clean Structure (Only video/)"
         shell: bash
         run: |
           set -Eeuo pipefail
           cd "$GITHUB_WORKSPACE/dev_repo"
 
-          # Purana system delete karna (sab possible paths)
+          # Purana system delete karna
           rm -rf "Sawaj studio" "video" ".video_root_path"
 
-          # Root pointer set karna
-          echo "Sawaj studio/video" > .video_root_path
+          # Root pointer sirf video/ par set karna
+          echo "video" > .video_root_path
 
-          BASE="Sawaj studio/video"
+          BASE="video"
 
-          # Bina number wala clean folder structure banana
+          # Bina number wala clean folder structure sirf video/ ke andar
           mkdir -p \
             "$BASE/bot/Render_part-asset/colors" \
             "$BASE/bot/Render_part-asset/fonts" \
@@ -100,7 +100,8 @@ jobs:
 
           cat << 'EOF' > "$BASE/README.md"
           # Sawaj Studio
-          Clean Trilingual (Arabic + Hindi + English) video pipeline under `Sawaj studio/video/`.
+
+          Trilingual (Arabic + Hindi + English) video pipeline under `video/`.
           EOF
 
           touch "$BASE/__init__.py" "$BASE/bot/__init__.py" "$BASE/bot/provider/__init__.py" "$BASE/bot/video_worker/__init__.py"
@@ -285,7 +286,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Rebuild clean Sawaj Studio structure without numbers"
+            git commit -m "Rebuild clean video structure without numbers"
             AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
             git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" push
             unset AUTH_B64
