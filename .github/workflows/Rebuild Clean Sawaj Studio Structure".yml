@@ -1,0 +1,297 @@
+name: "Rebuild Clean Sawaj Studio Structure"
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_reset:
+        description: "Purana system delete karke naya clean structure banayein? (type YES)"
+        type: string
+        required: true
+        default: "YES"
+
+concurrency:
+  group: sawaj-clean-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild_repo:
+    name: "Clean & Push New Structure to Development"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      GH_TOKEN: ${{ secrets.TOKEN_GITHUB || github.token }}
+      TARGET_REPO: "${{ github.repository_owner }}/Development"
+
+    steps:
+      - name: "1. Validate Confirmation"
+        shell: bash
+        run: |
+          if [[ "${{ inputs.confirm_reset }}" != "YES" ]]; then
+            echo "Confirmation failed. Type YES to proceed."
+            exit 1
+          fi
+
+      - name: "2. Clone Development Repository"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          WORK_DIR="$GITHUB_WORKSPACE/dev_repo"
+          rm -rf "$WORK_DIR"
+          AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" \
+            clone "https://github.com/${TARGET_REPO}.git" "$WORK_DIR"
+          unset AUTH_B64
+
+      - name: "3. Delete Old System & Generate Clean Structure (No Numbers)"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd "$GITHUB_WORKSPACE/dev_repo"
+
+          # Purana system delete karna (sab possible paths)
+          rm -rf "Sawaj studio" "video" ".video_root_path"
+
+          # Root pointer set karna
+          echo "Sawaj studio/video" > .video_root_path
+
+          BASE="Sawaj studio/video"
+
+          # Bina number wala clean folder structure banana
+          mkdir -p \
+            "$BASE/bot/Render_part-asset/colors" \
+            "$BASE/bot/Render_part-asset/fonts" \
+            "$BASE/bot/Render_part-asset/intro" \
+            "$BASE/bot/Render_part-asset/lut_filters" \
+            "$BASE/bot/Render_part-asset/outro" \
+            "$BASE/bot/provider/clients" \
+            "$BASE/bot/provider/config" \
+            "$BASE/bot/provider/engines" \
+            "$BASE/bot/provider/error_guard" \
+            "$BASE/bot/provider/fallback" \
+            "$BASE/bot/provider/glossaries" \
+            "$BASE/bot/provider/hadith" \
+            "$BASE/bot/provider/templates" \
+            "$BASE/bot/provider/thumbnails" \
+            "$BASE/bot/provider/tts" \
+            "$BASE/bot/video_worker/config" \
+            "$BASE/bot/video_worker/core" \
+            "$BASE/bot/video_worker/effects" \
+            "$BASE/bot/video_worker/logs" \
+            "$BASE/bot/video_worker/temp" \
+            "$BASE/long" \
+            "$BASE/short" \
+            "$BASE/story"
+
+          # ---------------- ROOT FILES ----------------
+          cat << 'EOF' > "$BASE/.gitignore"
+          **/__pycache__/
+          *.py[cod]
+          temp/
+          *.tmp
+          .DS_Store
+          Thumbs.db
+          .vscode/
+          .idea/
+          *.swp
+          .env
+          .env.local
+          EOF
+
+          cat << 'EOF' > "$BASE/README.md"
+          # Sawaj Studio
+          Clean Trilingual (Arabic + Hindi + English) video pipeline under `Sawaj studio/video/`.
+          EOF
+
+          touch "$BASE/__init__.py" "$BASE/bot/__init__.py" "$BASE/bot/provider/__init__.py" "$BASE/bot/video_worker/__init__.py"
+          touch "$BASE/bot/Render_part-asset/fonts/.gitkeep" "$BASE/bot/video_worker/logs/.gitkeep" "$BASE/bot/video_worker/temp/.gitkeep"
+
+          cat << 'EOF' > "$BASE/requirements.txt"
+          requests
+          edge-tts
+          google-api-python-client
+          google-auth-httplib2
+          google-auth-oauthlib
+          Pillow
+          mutagen
+          numpy
+          PyYAML
+          EOF
+
+          cat << 'EOF' > "$BASE/main.py"
+          import argparse
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          ROOT = Path(__file__).resolve().parent
+          for p in [str(ROOT), str(ROOT / "bot"), str(ROOT / "bot" / "video_worker")]:
+              if p not in sys.path:
+                  sys.path.insert(0, p)
+
+          from story.render import run as run_story
+          from short.render import run as run_short
+          from long.render import run as run_long
+
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument("mode", nargs="?", default="story", choices=["long", "short", "story"])
+              parser.add_argument("--lang", default="trilingual")
+              args = parser.parse_args()
+
+              live_send = (os.getenv("SEND_TELEGRAM", "true").strip().lower() == "true")
+
+              if args.mode == "long":
+                  res = run_long(lang=args.lang, live_send=live_send)
+              elif args.mode == "short":
+                  res = run_short(lang=args.lang, live_send=live_send)
+              else:
+                  res = run_story(lang=args.lang, live_send=live_send)
+
+              print(json.dumps(res, ensure_ascii=False))
+
+          if __name__ == "__main__":
+              main()
+          EOF
+
+          # ---------------- MODE CONFIGS & RENDERS ----------------
+          # story
+          echo '"""Sawaj Studio story mode."""' > "$BASE/story/__init__.py"
+          cat << 'EOF' > "$BASE/story/config.py"
+          MODE = "story"
+          WIDTH = 1080
+          HEIGHT = 1920
+          FPS = 24
+          CRF = 22
+          MIN_DURATION = 16.0
+          EOF
+          cat << 'EOF' > "$BASE/story/render.py"
+          from story.config import MODE, WIDTH, HEIGHT, FPS
+          from bot.video_worker.core.composer import compose_video
+
+          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
+              return compose_video(mode=MODE, width=WIDTH, height=HEIGHT, fps=FPS, lang=lang, live_send=live_send)
+
+          def main(lang: str = "trilingual") -> dict:
+              return run(lang=lang, live_send=True)
+          EOF
+
+          # short
+          echo '"""Sawaj Studio short mode."""' > "$BASE/short/__init__.py"
+          cat << 'EOF' > "$BASE/short/config.py"
+          MODE = "short"
+          WIDTH = 1080
+          HEIGHT = 1920
+          FPS = 24
+          CRF = 22
+          MIN_DURATION = 30.0
+          EOF
+          cat << 'EOF' > "$BASE/short/render.py"
+          from short.config import MODE, WIDTH, HEIGHT, FPS
+          from bot.video_worker.core.composer import compose_video
+
+          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
+              return compose_video(mode=MODE, width=WIDTH, height=HEIGHT, fps=FPS, lang=lang, live_send=live_send)
+
+          def main(lang: str = "trilingual") -> dict:
+              return run(lang=lang, live_send=True)
+          EOF
+
+          # long
+          echo '"""Sawaj Studio long mode."""' > "$BASE/long/__init__.py"
+          cat << 'EOF' > "$BASE/long/config.py"
+          MODE = "long"
+          WIDTH = 1920
+          HEIGHT = 1080
+          FPS = 24
+          CRF = 22
+          MIN_DURATION = 60.0
+          EOF
+          cat << 'EOF' > "$BASE/long/render.py"
+          from long.config import MODE, WIDTH, HEIGHT, FPS
+          from bot.video_worker.core.composer import compose_video
+
+          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
+              return compose_video(mode=MODE, width=WIDTH, height=HEIGHT, fps=FPS, lang=lang, live_send=live_send)
+
+          def main(lang: str = "trilingual") -> dict:
+              return run(lang=lang, live_send=True)
+          EOF
+
+          # ---------------- RENDER PART ASSETS ----------------
+          cat << 'EOF' > "$BASE/bot/Render_part-asset/colors/colors.json"
+          {
+            "gold": "#FFD700",
+            "dark_bg": "#101820",
+            "white": "#FFFFFF",
+            "accent": "#64DFDF"
+          }
+          EOF
+
+          cat << 'EOF' > "$BASE/bot/Render_part-asset/colors/palette.py"
+          import json
+          from pathlib import Path
+
+          COLORS_FILE = Path(__file__).with_name("colors.json")
+
+          def load_palette() -> dict:
+              if COLORS_FILE.exists():
+                  return json.loads(COLORS_FILE.read_text(encoding="utf-8"))
+              return {"gold": "#FFD700", "dark_bg": "#101820", "white": "#FFFFFF"}
+          EOF
+
+          cat << 'EOF' > "$BASE/bot/Render_part-asset/intro/curtain_intro.py"
+          from bot.video_worker.effects.transitions import render_curtain_segment
+
+          def build_intro(out_path, width, height, fps, style_name=None, theme=None, meta=None):
+              return render_curtain_segment(
+                  out_path=out_path, width=width, height=height, fps=fps,
+                  kind="intro", style_name=style_name, theme=theme, meta=meta,
+              )
+          EOF
+
+          cat << 'EOF' > "$BASE/bot/Render_part-asset/outro/curtain_outro.py"
+          from bot.video_worker.effects.transitions import render_curtain_segment
+
+          def build_outro(out_path, width, height, fps, style_name=None, theme=None, meta=None):
+              return render_curtain_segment(
+                  out_path=out_path, width=width, height=height, fps=fps,
+                  kind="outro", style_name=style_name, theme=theme, meta=meta,
+              )
+          EOF
+
+          cat << 'EOF' > "$BASE/bot/Render_part-asset/lut_filters/cinematic_look.cube"
+          TITLE "Sawaj Studio Cinematic Look"
+          LUT_3D_SIZE 2
+          0.0 0.0 0.0
+          1.0 0.0 0.0
+          0.0 1.0 0.0
+          1.0 1.0 0.0
+          0.0 0.0 1.0
+          1.0 0.0 1.0
+          0.0 1.0 1.0
+          1.0 1.0 1.0
+          EOF
+
+      - name: "4. Commit & Push to Development Repository"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd "$GITHUB_WORKSPACE/dev_repo"
+          git config user.name "sawaj-bot"
+          git config user.email "bot@sawajstudio.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Rebuild clean Sawaj Studio structure without numbers"
+            AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+            git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" push
+            unset AUTH_B64
+          fi
+
+      - name: "5. Cleanup Workspace"
+        if: always()
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/dev_repo" 2>/dev/null || true
