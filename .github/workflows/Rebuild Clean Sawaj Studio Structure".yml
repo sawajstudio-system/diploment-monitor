@@ -55,12 +55,12 @@ jobs:
 
           BASE="Video"
 
-          # Saare folders create karein
+          # Saare folders create karein (three_language valid Python package name)
           mkdir -p \
             "$BASE/media/Long_3_to_10min" \
             "$BASE/media/Short_1_to_2min" \
             "$BASE/media/Story_50_to_55sec" \
-            "$BASE/screen_elements/3_language" \
+            "$BASE/screen_elements/three_language" \
             "$BASE/screen_elements/intro_3_to_5sec" \
             "$BASE/screen_elements/video_main" \
             "$BASE/screen_elements/outro_3_to_5sec" \
@@ -83,7 +83,7 @@ jobs:
             "$BASE/media/Short_1_to_2min/__init__.py" \
             "$BASE/media/Story_50_to_55sec/__init__.py" \
             "$BASE/screen_elements/__init__.py" \
-            "$BASE/screen_elements/3_language/__init__.py" \
+            "$BASE/screen_elements/three_language/__init__.py" \
             "$BASE/screen_elements/intro_3_to_5sec/__init__.py" \
             "$BASE/screen_elements/video_main/__init__.py" \
             "$BASE/screen_elements/outro_3_to_5sec/__init__.py" \
@@ -669,7 +669,7 @@ jobs:
           # ==========================================
           # 3. ASSETS (FONT DOWNLOADER + EMOJI LOADER)
           # ==========================================
-          cat << 'EOF' > "$BASE/screen_elements/3_language/font_downloader_worker.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/font_downloader_worker.py"
           import urllib.request
           from engine.paths import FONT_DIR
 
@@ -715,42 +715,42 @@ jobs:
           EOF
 
           # ==========================================
-          # 4. SCREEN ELEMENTS (3_LANGUAGE, INTRO, MAIN, OUTRO, CTA)
+          # 4. SCREEN ELEMENTS (THREE_LANGUAGE, INTRO, MAIN, OUTRO, CTA)
           # ==========================================
-          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic_colors.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/arabic_colors.py"
           ARABIC_COLORS = ["#FFD166", "#80ED99", "#48CAE4", "#F4A261"]
           EOF
-          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi_colors.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/hindi_colors.py"
           HINDI_COLORS = ["#4CC9F0", "#F72585", "#FFB703", "#90E0EF"]
           EOF
-          cat << 'EOF' > "$BASE/screen_elements/3_language/english_colors.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/english_colors.py"
           ENGLISH_COLORS = ["#FF9F1C", "#FFD166", "#A8DADC", "#F9C74F"]
           EOF
 
-          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic_translator.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/arabic_translator.py"
           from providers.ai_text.translator_fetching import translate_text
           def to_arabic(en_text: str) -> str:
               return translate_text(en_text, "ar") or "إنما الأعمال بالنيات"
           EOF
 
-          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi_translator.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/hindi_translator.py"
           from providers.ai_text.translator_fetching import translate_text
           def to_hindi(en_text: str) -> str:
               return translate_text(en_text, "hi") or "इस्लामी मार्गदर्शन और हदीस शरीफ़"
           EOF
 
-          cat << 'EOF' > "$BASE/screen_elements/3_language/english_translator.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/english_translator.py"
           def to_english(en_text: str) -> str:
               return en_text.strip()
           EOF
 
-          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/arabic.py"
           FONT_CANDIDATES = ["NotoNaskhArabic-Bold.ttf", "Amiri-Bold.ttf", "Cairo-Bold.ttf"]
           EOF
-          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/hindi.py"
           FONT_CANDIDATES = ["NotoSansDevanagari-Bold.ttf", "PalanquinDark-Bold.ttf", "Gotu-Regular.ttf"]
           EOF
-          cat << 'EOF' > "$BASE/screen_elements/3_language/english.py"
+          cat << 'EOF' > "$BASE/screen_elements/three_language/english.py"
           FONT_CANDIDATES = ["Inter-Bold.ttf", "Montserrat-Bold.ttf", "Lora-Regular.ttf"]
           EOF
 
@@ -878,9 +878,9 @@ jobs:
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont
           from engine.paths import FONT_DIR
-          from screen_elements.3_language.arabic_colors import ARABIC_COLORS
-          from screen_elements.3_language.hindi_colors import HINDI_COLORS
-          from screen_elements.3_language.english_colors import ENGLISH_COLORS
+          from screen_elements.three_language.arabic_colors import ARABIC_COLORS
+          from screen_elements.three_language.hindi_colors import HINDI_COLORS
+          from screen_elements.three_language.english_colors import ENGLISH_COLORS
 
           def _font(name: str, size: int):
               p = FONT_DIR / name
@@ -919,10 +919,10 @@ jobs:
           from engine.status import LiveStatusTracker
           from engine.audio_utils_worker import get_audio_duration
           from engine.ffmpeg_render_worker import render_final_mp4
-          from screen_elements.3_language.font_downloader_worker import download_all_fonts
-          from screen_elements.3_language.arabic_translator import to_arabic
-          from screen_elements.3_language.hindi_translator import to_hindi
-          from screen_elements.3_language.english_translator import to_english
+          from screen_elements.three_language.font_downloader_worker import download_all_fonts
+          from screen_elements.three_language.arabic_translator import to_arabic
+          from screen_elements.three_language.hindi_translator import to_hindi
+          from screen_elements.three_language.english_translator import to_english
           from screen_elements.video_main.caption_worker import align_three_languages
           from screen_elements.video_main.composer_image_worker import render_trilingual_frame
           from screen_elements.cta_3_to_5sec.cta_maker_worker import create_cta_png
@@ -1090,7 +1090,7 @@ jobs:
           # 7. AUTO-DOWNLOAD ALL 18 .TTF FONTS INTO ASSET/FONT/
           # ==========================================
           cd "$BASE"
-          PYTHONPATH="$PWD" python3 -c "from screen_elements.3_language.font_downloader_worker import download_all_fonts; download_all_fonts()"
+          PYTHONPATH="$PWD" python3 -c "from screen_elements.three_language.font_downloader_worker import download_all_fonts; download_all_fonts()"
 
       - name: "4. Commit & Push New Video/ Architecture to Development"
         shell: bash
