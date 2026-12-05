@@ -1,23 +1,23 @@
-name: "🛠️ Upgrade & Fix All Video/ Files (No Delete - Single YML)"
+name: "⚡ Sawaj Studio Full Original Upgrade (No Delete - Single YML)"
 
 on:
   workflow_dispatch:
     inputs:
-      confirm_update:
-        description: "Bina kuch delete kiye saari files fix aur upgrade karein? (type YES)"
+      confirm_upgrade:
+        description: "Bina kuch delete kiye poora Sawaj Studio full upgrade karein? (type YES)"
         type: string
         required: true
         default: "YES"
 
 concurrency:
-  group: sawaj-video-v3-safe-upgrade
+  group: sawaj-studio-full-upgrade-v4
   cancel-in-progress: false
 
 jobs:
-  upgrade_video_repo:
-    name: "Patch, Fix Bugs & Complete All Modules (No Delete)"
+  full_upgrade:
+    name: "Full Upgrade All Video/ Modules (Zero Delete)"
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     env:
       GH_TOKEN: ${{ secrets.TOKEN_GITHUB || github.token }}
@@ -27,18 +27,18 @@ jobs:
       - name: "1. Validate Confirmation"
         shell: bash
         run: |
-          if [[ "${{ inputs.confirm_update }}" != "YES" ]]; then
+          if [[ "${{ inputs.confirm_upgrade }}" != "YES" ]]; then
             echo "Confirmation failed. Type YES to proceed."
             exit 1
           fi
 
-      - name: "2. Install Python Dependencies (Pillow & Requests)"
+      - name: "2. Install Required Python & Media Packages"
         shell: bash
         run: |
           set -Eeuo pipefail
           python3 -m pip install --upgrade pip --break-system-packages 2>/dev/null || python3 -m pip install --upgrade pip
-          python3 -m pip install Pillow requests --break-system-packages 2>/dev/null || python3 -m pip install Pillow requests
-          python3 -c "import PIL; print('PIL OK:', PIL.__version__)"
+          python3 -m pip install Pillow requests arabic-reshaper python-bidi edge-tts --break-system-packages 2>/dev/null || python3 -m pip install Pillow requests arabic-reshaper python-bidi edge-tts
+          python3 -c "import PIL, requests; print('Core libs ready:', PIL.__version__)"
 
       - name: "3. Clone Development Repository (Safe Mode - No Delete)"
         shell: bash
@@ -51,12 +51,13 @@ jobs:
             clone "https://github.com/${TARGET_REPO}.git" "$WORK_DIR"
           unset AUTH_B64
 
-      - name: "4. Ensure Directories & Write Working Code in All Files"
+      - name: "4. Full Upgrade of All Files & Modules (No Delete)"
         shell: bash
         run: |
           set -Eeuo pipefail
           cd "$GITHUB_WORKSPACE/dev_repo"
 
+          # Sirf __pycache__ safai (koi file ya asset delete nahi hoga)
           find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
           echo "Video" > .video_root_path
@@ -81,9 +82,12 @@ jobs:
             "$BASE/providers/stock_media" \
             "$BASE/providers/avatar_cloud"
 
+          # ==========================================
+          # PACKAGE __init__.py FILES
+          # ==========================================
           cat << 'EOF' > "$BASE/__init__.py"
-          """Sawaj Studio Trilingual Video Automation Package."""
-          __version__ = "3.1.0"
+          """Sawaj Studio Trilingual Video Automation Suite (v4.0)."""
+          __version__ = "4.0.0"
           EOF
 
           cat << 'EOF' > "$BASE/engine/__init__.py"
@@ -93,39 +97,48 @@ jobs:
           EOF
 
           cat << 'EOF' > "$BASE/media/__init__.py"
-          """Media duration runners (Long, Short, Story)."""
+          """Sawaj Studio media runners for Long, Short, and Story formats."""
           EOF
+
           cat << 'EOF' > "$BASE/media/Long_3_to_10min/__init__.py"
           from media.Long_3_to_10min.runner_worker import run
           __all__ = ["run"]
           EOF
+
           cat << 'EOF' > "$BASE/media/Short_1_to_2min/__init__.py"
           from media.Short_1_to_2min.runner_worker import run
           __all__ = ["run"]
           EOF
+
           cat << 'EOF' > "$BASE/media/Story_50_to_55sec/__init__.py"
           from media.Story_50_to_55sec.runner_worker import run
           __all__ = ["run"]
           EOF
 
           cat << 'EOF' > "$BASE/asset/__init__.py"
-          """Static visual and typography assets."""
+          """Typography, logo, and emoji asset helpers."""
           EOF
+
           cat << 'EOF' > "$BASE/asset/font/__init__.py"
-          """Devanagari, Arabic, and Latin font assets."""
+          from pathlib import Path
+          def list_available_fonts() -> list[str]:
+              d = Path(__file__).resolve().parent
+              return sorted([p.name for p in d.glob("*.ttf")])
           EOF
+
           cat << 'EOF' > "$BASE/asset/emoji/__init__.py"
           from asset.emoji.emoji_loader_worker import get_emoji_path
           __all__ = ["get_emoji_path"]
           EOF
+
           cat << 'EOF' > "$BASE/asset/logo/__init__.py"
           from pathlib import Path
           def get_logo_path() -> str | None:
-              logo_dir = Path(__file__).resolve().parent
-              for ext in ("*.png", "*.jpg", "*.webp"):
-                  files = list(logo_dir.glob(ext))
-                  if files:
-                      return str(files[0])
+              d = Path(__file__).resolve().parent
+              for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+                  found = sorted(d.glob(ext))
+                  if found:
+                      return str(found[0])
               return None
           EOF
 
@@ -133,21 +146,25 @@ jobs:
           from providers.guard import run_with_fallbacks
           __all__ = ["run_with_fallbacks"]
           EOF
+
           cat << 'EOF' > "$BASE/providers/ai_text/__init__.py"
           from providers.ai_text.translator_fetching import generate_ai_text, translate_text
           __all__ = ["generate_ai_text", "translate_text"]
           EOF
+
           cat << 'EOF' > "$BASE/providers/islamic_data/__init__.py"
           from providers.islamic_data.get_hadith_fetching import get_daily_hadith
           from providers.islamic_data.hijri_date_fetching import get_hijri_date
           __all__ = ["get_daily_hadith", "get_hijri_date"]
           EOF
+
           cat << 'EOF' > "$BASE/providers/tts_voice/__init__.py"
           from providers.tts_voice.elevenlabs_fetching import synth_elevenlabs
           from providers.tts_voice.edge_tts_fetching import synth_edge_tts
           from providers.tts_voice.unreal_tts_fetching import synth_unreal_tts
           __all__ = ["synth_elevenlabs", "synth_edge_tts", "synth_unreal_tts"]
           EOF
+
           cat << 'EOF' > "$BASE/providers/stock_media/__init__.py"
           from providers.stock_media.pexels_video_fetching import fetch_pexels
           from providers.stock_media.pixabay_video_fetching import fetch_pixabay_vid
@@ -155,39 +172,48 @@ jobs:
           from providers.stock_media.pixabay_music_fetching import fetch_music
           __all__ = ["fetch_pexels", "fetch_pixabay_vid", "fetch_coverr", "fetch_music"]
           EOF
+
           cat << 'EOF' > "$BASE/providers/avatar_cloud/__init__.py"
           from providers.avatar_cloud.tavus_video_fetching import fetch_tavus_avatar
           __all__ = ["fetch_tavus_avatar"]
           EOF
 
           cat << 'EOF' > "$BASE/screen_elements/__init__.py"
-          """Screen visual elements: Intro, Main Trilingual, Outro, CTA."""
+          """Screen visual elements for Intro, Main Trilingual, Outro, and CTA."""
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/three_language/__init__.py"
           from screen_elements.three_language.arabic_translator import to_arabic
           from screen_elements.three_language.hindi_translator import to_hindi
           from screen_elements.three_language.english_translator import to_english
           __all__ = ["to_arabic", "to_hindi", "to_english"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/intro_3_to_5sec/__init__.py"
           from screen_elements.intro_3_to_5sec.intro_ai_worker import create_intro_png, get_intro_text
           __all__ = ["create_intro_png", "get_intro_text"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/video_main/__init__.py"
           from screen_elements.video_main.caption_worker import align_three_languages
           from screen_elements.video_main.composer_image_worker import render_trilingual_frame
           __all__ = ["align_three_languages", "render_trilingual_frame"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/outro_3_to_5sec/__init__.py"
           from screen_elements.outro_3_to_5sec.outro_ai_worker import create_outro_png, get_outro_text
           __all__ = ["create_outro_png", "get_outro_text"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/cta_3_to_5sec/__init__.py"
           from screen_elements.cta_3_to_5sec.cta_maker_worker import create_cta_png
           from screen_elements.cta_3_to_5sec.cta_ai_worker import get_cta_text
           __all__ = ["create_cta_png", "get_cta_text"]
           EOF
 
+          # ==========================================
+          # 1. ENGINE CORE FILES
+          # ==========================================
           cat << 'EOF' > "$BASE/engine/.gitignore"
           **/__pycache__/
           *.py[cod]
@@ -201,8 +227,8 @@ jobs:
           EOF
 
           cat << 'EOF' > "$BASE/engine/README.md"
-          # Sawaj Studio Video Engine v3.1
-          Complete Modular Trilingual (Arabic + Hindi + English) Video Pipeline with Intro, Main Content, Outro & CTA.
+          # Sawaj Studio Video Engine v4.0
+          Modular Trilingual (Arabic + Hindi + English) Automated Video Pipeline with Intro, Main Content, Outro & CTA.
           EOF
 
           cat << 'EOF' > "$BASE/engine/requirements.txt"
@@ -212,6 +238,8 @@ jobs:
           google-auth-httplib2
           google-auth-oauthlib
           Pillow
+          arabic-reshaper
+          python-bidi
           mutagen
           numpy
           PyYAML
@@ -233,11 +261,8 @@ jobs:
           LOGS_DIR = ENGINE_DIR / "logs"
 
           def ensure_runtime_dirs():
-              TEMP_DIR.mkdir(parents=True, exist_ok=True)
-              LOGS_DIR.mkdir(parents=True, exist_ok=True)
-              FONT_DIR.mkdir(parents=True, exist_ok=True)
-              EMOJI_DIR.mkdir(parents=True, exist_ok=True)
-              LOGO_DIR.mkdir(parents=True, exist_ok=True)
+              for d in (TEMP_DIR, LOGS_DIR, FONT_DIR, EMOJI_DIR, LOGO_DIR):
+                  d.mkdir(parents=True, exist_ok=True)
           EOF
 
           cat << 'EOF' > "$BASE/engine/settings.py"
@@ -249,9 +274,21 @@ jobs:
           SEND_TELEGRAM = os.getenv("SEND_TELEGRAM", "true").strip().lower() == "true"
 
           MODE_SPECS = {
-              "long": {"width": 1920, "height": 1080, "fps": 24, "crf": 22, "min_sec": 180.0, "max_sec": 600.0, "intro_sec": 4.0, "outro_sec": 3.5, "cta_sec": 3.5},
-              "short": {"width": 1080, "height": 1920, "fps": 24, "crf": 22, "min_sec": 60.0, "max_sec": 120.0, "intro_sec": 3.5, "outro_sec": 3.0, "cta_sec": 3.5},
-              "story": {"width": 1080, "height": 1920, "fps": 24, "crf": 22, "min_sec": 50.0, "max_sec": 55.0, "intro_sec": 3.0, "outro_sec": 3.0, "cta_sec": 3.5},
+              "long": {
+                  "width": 1920, "height": 1080, "fps": 24, "crf": 21,
+                  "min_sec": 180.0, "max_sec": 600.0,
+                  "intro_sec": 4.0, "outro_sec": 3.5, "cta_sec": 4.0,
+              },
+              "short": {
+                  "width": 1080, "height": 1920, "fps": 24, "crf": 21,
+                  "min_sec": 60.0, "max_sec": 120.0,
+                  "intro_sec": 3.5, "outro_sec": 3.0, "cta_sec": 3.5,
+              },
+              "story": {
+                  "width": 1080, "height": 1920, "fps": 24, "crf": 21,
+                  "min_sec": 50.0, "max_sec": 55.0,
+                  "intro_sec": 3.0, "outro_sec": 3.0, "cta_sec": 3.5,
+              },
           }
           EOF
 
@@ -259,7 +296,7 @@ jobs:
           from engine.settings import MODE_SPECS
 
           def get_mode_config(mode: str) -> dict:
-              return MODE_SPECS.get(mode, MODE_SPECS["story"])
+              return dict(MODE_SPECS.get(mode, MODE_SPECS["story"]))
           EOF
 
           cat << 'EOF' > "$BASE/engine/status.py"
@@ -332,9 +369,14 @@ jobs:
               if not audio_path or not Path(audio_path).exists():
                   return fallback
               try:
-                  cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)]
+                  cmd = [
+                      "ffprobe", "-v", "error",
+                      "-show_entries", "format=duration",
+                      "-of", "default=noprint_wrappers=1:nokey=1",
+                      str(audio_path),
+                  ]
                   val = float(subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip())
-                  return val if math.isfinite(val) and val > 1.0 else fallback
+                  return val if math.isfinite(val) and val > 0.5 else fallback
               except Exception:
                   return fallback
           EOF
@@ -346,6 +388,7 @@ jobs:
           def prepare_voice_track(voice_path: str | None, out_path: str, delay_sec: float = 0.0, volume: float = 1.0) -> str | None:
               if not voice_path or not Path(voice_path).exists():
                   return None
+              Path(out_path).parent.mkdir(parents=True, exist_ok=True)
               delay_ms = max(0, int(round(delay_sec * 1000)))
               af = f"adelay={delay_ms}|{delay_ms},volume={volume}"
               cmd = ["ffmpeg", "-y", "-i", str(voice_path), "-af", af, "-c:a", "libmp3lame", "-b:a", "192k", str(out_path)]
@@ -360,6 +403,7 @@ jobs:
           def prepare_music_track(music_path: str | None, out_path: str, duration: float, volume: float = 0.22) -> str | None:
               if not music_path or not Path(music_path).exists():
                   return None
+              Path(out_path).parent.mkdir(parents=True, exist_ok=True)
               fade_out_st = max(0.5, duration - 1.5)
               af = f"volume={volume},afade=t=in:st=0:d=1.0,afade=t=out:st={fade_out_st}:d=1.5"
               cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(music_path), "-t", str(duration), "-af", af, "-c:a", "libmp3lame", "-b:a", "192k", str(out_path)]
@@ -380,6 +424,7 @@ jobs:
               valid = verify_bg_clip(clip_path)
               if not valid:
                   return None
+              Path(out_path).parent.mkdir(parents=True, exist_ok=True)
               vf = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps},setsar=1"
               cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(valid), "-t", str(duration), "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", str(out_path)]
               res = subprocess.run(cmd, capture_output=True, text=True)
@@ -392,7 +437,8 @@ jobs:
           from screen_elements.video_main.visual_fx_worker import build_video_fx_chain
           from screen_elements.video_main.transitions_worker import fade_filter
 
-          def render_final_mp4(bg_file, overlays, voice_file, music_file, out_path, width, height, fps, duration, crf=22, lut_path: str | None = None) -> bool:
+          def render_final_mp4(bg_file, overlays, voice_file, music_file, out_path, width, height, fps, duration, crf=21, lut_path: str | None = None) -> bool:
+              Path(out_path).parent.mkdir(parents=True, exist_ok=True)
               cmd = ["ffmpeg", "-y"]
               if bg_file and Path(bg_file).exists():
                   cmd.extend(["-stream_loop", "-1", "-i", str(bg_file)])
@@ -442,9 +488,12 @@ jobs:
               return proc.returncode == 0 and Path(out_path).exists()
           EOF
 
+          # ==========================================
+          # 2. PROVIDERS
+          # ==========================================
           cat << 'EOF' > "$BASE/providers/base.py"
           def format_prompt(prompt: str, tone: str = "calm and peaceful") -> str:
-              return f"Write in a {tone} tone. Make it unique and engaging.\n\n{prompt}"
+              return f"Write in a {tone} tone. Keep it clear, authentic, and engaging.\n\n{prompt}"
           EOF
 
           cat << 'EOF' > "$BASE/providers/guard.py"
@@ -472,10 +521,14 @@ jobs:
 
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("GEMINI_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               tone = random.choice(["emotional", "motivational", "calm and peaceful", "storytelling"])
               url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
-              payload = {"contents": [{"parts": [{"text": format_prompt(prompt, tone)}]}], "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.9}}
+              payload = {
+                  "contents": [{"parts": [{"text": format_prompt(prompt, tone)}]}],
+                  "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.85},
+              }
               try:
                   r = requests.post(url, json=payload, timeout=30)
                   if r.status_code == 200:
@@ -489,9 +542,15 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("GROQ_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  r = requests.post(
+                      "https://api.groq.com/openai/v1/chat/completions",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       return r.json()["choices"][0]["message"]["content"].strip()
               except Exception:
@@ -503,9 +562,15 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("OPENROUTER_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "openai/gpt-4o-mini", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  r = requests.post(
+                      "https://openrouter.ai/api/v1/chat/completions",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": "openai/gpt-4o-mini", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       return r.json()["choices"][0]["message"]["content"].strip()
               except Exception:
@@ -517,9 +582,15 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               acc, tok = os.getenv("CLOUDFLARE_ACCOUNT_ID"), os.getenv("CLOUDFLARE_API_TOKEN")
-              if not acc or not tok: return None
+              if not acc or not tok:
+                  return None
               try:
-                  r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast", headers={"Authorization": f"Bearer {tok}"}, json={"messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  r = requests.post(
+                      f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                      headers={"Authorization": f"Bearer {tok}"},
+                      json={"messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       return r.json().get("result", {}).get("response", "").strip()
               except Exception:
@@ -531,9 +602,15 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("COHERE_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.post("https://api.cohere.com/v2/chat", headers={"Authorization": f"Bearer {key}"}, json={"model": "command-r-plus", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  r = requests.post(
+                      "https://api.cohere.com/v2/chat",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": "command-r-plus", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       return r.json()["message"]["content"][0]["text"].strip()
               except Exception:
@@ -545,10 +622,16 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("HUGGINGFACE_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  url = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.3"
-                  r = requests.post(url, headers={"Authorization": f"Bearer {key}"}, json={"inputs": prompt, "parameters": {"max_new_tokens": max_tokens, "return_full_text": False}}, timeout=30)
+                  url = "https://router.huggingface.co/hf-inference/models/mistralai/Mistral-7B-Instruct-v0.3"
+                  r = requests.post(
+                      url,
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"inputs": prompt, "parameters": {"max_new_tokens": max_tokens, "return_full_text": False}},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       data = r.json()
                       if isinstance(data, list) and data:
@@ -562,9 +645,15 @@ jobs:
           import os, requests
           def fetch_ai(prompt: str, max_tokens: int = 500):
               key = os.getenv("NVIDIA_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.post("https://integrate.api.nvidia.com/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "nvidia/llama-3.1-nemotron-70b-instruct", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  r = requests.post(
+                      "https://integrate.api.nvidia.com/v1/chat/completions",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": "nvidia/llama-3.1-nemotron-70b-instruct", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens},
+                      timeout=30,
+                  )
                   if r.status_code == 200:
                       return r.json()["choices"][0]["message"].get("content", "").strip()
               except Exception:
@@ -611,7 +700,12 @@ jobs:
           cat << 'EOF' > "$BASE/providers/islamic_data/fawaz_fetching.py"
           import random, requests
 
-          BOOKS = [("bukhari", "Sahih al-Bukhari"), ("muslim", "Sahih Muslim"), ("tirmidhi", "Jami at-Tirmidhi"), ("abudawud", "Sunan Abi Dawud")]
+          BOOKS = [
+              ("bukhari", "Sahih al-Bukhari"),
+              ("muslim", "Sahih Muslim"),
+              ("tirmidhi", "Jami at-Tirmidhi"),
+              ("abudawud", "Sunan Abi Dawud"),
+          ]
 
           def fetch_hadith():
               for code, name in random.sample(BOOKS, len(BOOKS)):
@@ -633,7 +727,12 @@ jobs:
                               return {"book": name, "number": str(num), "english": en_txt.strip(), "arabic": ar_txt.strip()}
                   except Exception:
                       continue
-              return {"book": "Sahih al-Bukhari", "number": "1", "arabic": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ", "english": "The reward of deeds depends upon the intentions."}
+              return {
+                  "book": "Sahih al-Bukhari",
+                  "number": "1",
+                  "arabic": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+                  "english": "The reward of deeds depends upon the intentions.",
+              }
           EOF
 
           cat << 'EOF' > "$BASE/providers/islamic_data/get_hadith_fetching.py"
@@ -673,10 +772,16 @@ jobs:
 
           def synth_elevenlabs(text: str, output_path: str):
               key = os.getenv("ELEVENLABS_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               url = "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB"
               try:
-                  r = requests.post(url, headers={"xi-api-key": key, "Content-Type": "application/json"}, json={"text": clean_tts_text(text), "model_id": "eleven_multilingual_v2"}, timeout=60)
+                  r = requests.post(
+                      url,
+                      headers={"xi-api-key": key, "Content-Type": "application/json"},
+                      json={"text": clean_tts_text(text), "model_id": "eleven_multilingual_v2"},
+                      timeout=60,
+                  )
                   if r.status_code == 200 and len(r.content) > 1000:
                       Path(output_path).parent.mkdir(parents=True, exist_ok=True)
                       Path(output_path).write_bytes(r.content)
@@ -716,7 +821,12 @@ jobs:
               if not key:
                   return None
               try:
-                  r = requests.post("https://api.v7.unrealspeech.com/stream", headers={"Authorization": f"Bearer {key}"}, json={"Text": clean_tts_text(text)[:1000], "VoiceId": "Dan", "Bitrate": "192k"}, timeout=30)
+                  r = requests.post(
+                      "https://api.v7.unrealspeech.com/stream",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"Text": clean_tts_text(text)[:1000], "VoiceId": "Dan", "Bitrate": "192k"},
+                      timeout=30,
+                  )
                   if r.status_code == 200 and len(r.content) > 1000:
                       Path(output_path).parent.mkdir(parents=True, exist_ok=True)
                       Path(output_path).write_bytes(r.content)
@@ -732,9 +842,14 @@ jobs:
 
           def fetch_pexels(query: str, output_path: str, orientation: str = "portrait"):
               key = os.getenv("PEXELS_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.get(f"https://api.pexels.com/videos/search?query={query}&orientation={orientation}&page={random.randint(1,5)}&per_page=10", headers={"Authorization": key}, timeout=15)
+                  r = requests.get(
+                      f"https://api.pexels.com/videos/search?query={query}&orientation={orientation}&page={random.randint(1,5)}&per_page=10",
+                      headers={"Authorization": key},
+                      timeout=15,
+                  )
                   if r.status_code == 200:
                       vids = r.json().get("videos", [])
                       random.shuffle(vids)
@@ -758,10 +873,14 @@ jobs:
 
           def fetch_pixabay_vid(query: str, output_path: str, orientation: str = "portrait"):
               key = os.getenv("PIXABAY_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               orient = "horizontal" if orientation == "landscape" else "vertical"
               try:
-                  r = requests.get(f"https://pixabay.com/api/videos/?key={key}&q={query}&orientation={orient}&page={random.randint(1,4)}&per_page=10", timeout=15)
+                  r = requests.get(
+                      f"https://pixabay.com/api/videos/?key={key}&q={query}&orientation={orient}&page={random.randint(1,4)}&per_page=10",
+                      timeout=15,
+                  )
                   if r.status_code == 200:
                       hits = r.json().get("hits", [])
                       random.shuffle(hits)
@@ -785,9 +904,14 @@ jobs:
 
           def fetch_coverr(query: str, output_path: str, orientation: str = "portrait"):
               key = os.getenv("COVERR_API_KEY")
-              if not key: return None
+              if not key:
+                  return None
               try:
-                  r = requests.get(f"https://api.coverr.co/videos?query={query}&page={random.randint(1,4)}&page_size=10", headers={"Authorization": f"Bearer {key}"}, timeout=15)
+                  r = requests.get(
+                      f"https://api.coverr.co/videos?query={query}&page={random.randint(1,4)}&page_size=10",
+                      headers={"Authorization": f"Bearer {key}"},
+                      timeout=15,
+                  )
                   if r.status_code == 200:
                       hits = r.json().get("hits", [])
                       random.shuffle(hits)
@@ -812,7 +936,11 @@ jobs:
               key = os.getenv("FREESOUND_API_KEY")
               if key:
                   try:
-                      r = requests.get("https://freesound.org/apiv2/search/text/", params={"query": "soft ambient peaceful islamic", "token": key, "fields": "previews", "page_size": 5}, timeout=15)
+                      r = requests.get(
+                          "https://freesound.org/apiv2/search/text/",
+                          params={"query": "soft ambient peaceful islamic", "token": key, "fields": "previews", "page_size": 5},
+                          timeout=15,
+                      )
                       if r.status_code == 200:
                           res = r.json().get("results", [])
                           if res:
@@ -820,12 +948,19 @@ jobs:
                               if url:
                                   raw = f"{output_path}.raw.mp3"
                                   Path(raw).write_bytes(requests.get(url, timeout=30).content)
-                                  subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", raw, "-t", str(duration), "-c:a", "libmp3lame", "-b:a", "192k", str(output_path)], check=True, capture_output=True)
+                                  subprocess.run(
+                                      ["ffmpeg", "-y", "-stream_loop", "-1", "-i", raw, "-t", str(duration), "-c:a", "libmp3lame", "-b:a", "192k", str(output_path)],
+                                      check=True,
+                                      capture_output=True,
+                                  )
                                   Path(raw).unlink(missing_ok=True)
                                   return output_path
                   except Exception:
                       pass
-              subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"anoisesrc=color=pink:duration={duration}:amplitude=0.02", "-af", "lowpass=f=320", "-c:a", "libmp3lame", str(output_path)], capture_output=True)
+              subprocess.run(
+                  ["ffmpeg", "-y", "-f", "lavfi", "-i", f"anoisesrc=color=pink:duration={duration}:amplitude=0.02", "-af", "lowpass=f=320", "-c:a", "libmp3lame", str(output_path)],
+                  capture_output=True,
+              )
               return output_path if Path(output_path).exists() else None
           EOF
 
@@ -842,7 +977,12 @@ jobs:
               if not key:
                   return None
               try:
-                  r = requests.post("https://tavusapi.com/v2/videos", headers={"x-api-key": key, "Content-Type": "application/json"}, json={"script": script}, timeout=30)
+                  r = requests.post(
+                      "https://tavusapi.com/v2/videos",
+                      headers={"x-api-key": key, "Content-Type": "application/json"},
+                      json={"script": script},
+                      timeout=30,
+                  )
                   if r.status_code in (200, 201):
                       return r.json().get("hosted_url")
               except Exception:
@@ -850,6 +990,9 @@ jobs:
               return None
           EOF
 
+          # ==========================================
+          # 3. FONTS & EMOJI ASSETS
+          # ==========================================
           cat << 'EOF' > "$BASE/screen_elements/three_language/font_downloader_worker.py"
           import urllib.request
           from engine.paths import FONT_DIR
@@ -895,12 +1038,17 @@ jobs:
               return str(p) if p.exists() else None
           EOF
 
+          # ==========================================
+          # 4. SCREEN ELEMENTS
+          # ==========================================
           cat << 'EOF' > "$BASE/screen_elements/three_language/arabic_colors.py"
           ARABIC_COLORS = ["#FFD166", "#80ED99", "#48CAE4", "#F4A261"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/three_language/hindi_colors.py"
           HINDI_COLORS = ["#4CC9F0", "#F72585", "#FFB703", "#90E0EF"]
           EOF
+
           cat << 'EOF' > "$BASE/screen_elements/three_language/english_colors.py"
           ENGLISH_COLORS = ["#FF9F1C", "#FFD166", "#A8DADC", "#F9C74F"]
           EOF
@@ -919,7 +1067,7 @@ jobs:
 
           cat << 'EOF' > "$BASE/screen_elements/three_language/english_translator.py"
           def to_english(en_text: str) -> str:
-              return en_text.strip()
+              return (en_text or "").strip()
           EOF
 
           cat << 'EOF' > "$BASE/screen_elements/three_language/arabic.py"
@@ -969,7 +1117,7 @@ jobs:
             cat << 'EOF' > "$BASE/screen_elements/${sec}/visual_fx_worker.py"
           from pathlib import Path
           def apply_fx_spec():
-              return {"vignette": True}
+              return {"vignette": True, "contrast": 1.06, "saturation": 1.12}
           def build_video_fx_chain(lut_path: str | None = None) -> str:
               parts = ["eq=contrast=1.06:saturation=1.12", "vignette=PI/5"]
               if lut_path and Path(lut_path).exists():
@@ -1021,14 +1169,14 @@ jobs:
           from screen_elements.intro_3_to_5sec.palette import PALETTE
 
           def get_intro_text() -> str:
-              return generate_ai_text("Write a 3-word Islamic video intro title. Only output text.", 20) or "SAWAJ STUDIO Presents"
+              return generate_ai_text("Write a 3-word Islamic video intro title. Only output text.", 20) or "Sawaj Studio Presents"
 
           def create_intro_png(out_path: str, width: int = 1080, height: int = 1920, subtitle: str = "Daily Hadith & Wisdom") -> str:
               img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
               draw = ImageDraw.Draw(img)
               scale = width / 1080.0
               f_path = get_english_font_path()
-              title_font = ImageFont.truetype(str(f_path), int(58 * scale)) if f_path else ImageFont.load_default()
+              title_font = ImageFont.truetype(str(f_path), int(56 * scale)) if f_path else ImageFont.load_default()
               sub_font = ImageFont.truetype(str(f_path), int(34 * scale)) if f_path else ImageFont.load_default()
               cx, cy = width // 2, int(height * 0.45)
               box_w, box_h = int(840 * scale), int(320 * scale)
@@ -1062,7 +1210,7 @@ jobs:
               en_f = get_english_font_path()
               hi_f = get_hindi_font_path()
               title_font = ImageFont.truetype(str(en_f), int(56 * scale)) if en_f else ImageFont.load_default()
-              sub_font = ImageFont.truetype(str(hi_f), int(40 * scale)) if hi_f else ImageFont.load_default()
+              sub_font = ImageFont.truetype(str(hi_f), int(38 * scale)) if hi_f else ImageFont.load_default()
               cx, cy = width // 2, int(height * 0.45)
               box_w, box_h = int(820 * scale), int(280 * scale)
               draw.rounded_rectangle([cx - box_w // 2, cy - box_h // 2, cx + box_w // 2, cy + box_h // 2], radius=28, fill=(16, 24, 32, 225), outline=PALETTE["gold"], width=4)
@@ -1090,7 +1238,7 @@ jobs:
               draw = ImageDraw.Draw(img)
               scale = width / 1080.0
               font_path = get_english_font_path()
-              font = ImageFont.truetype(str(font_path), int(40 * scale)) if font_path else ImageFont.load_default()
+              font = ImageFont.truetype(str(font_path), int(38 * scale)) if font_path else ImageFont.load_default()
               cx = width // 2
               y0 = int(height * 0.22) if width > height else int(height * 0.50)
               box_w, box_h = int(780 * scale), int(510 * scale)
@@ -1108,7 +1256,17 @@ jobs:
 
           cat << 'EOF' > "$BASE/screen_elements/video_main/ass_builder_worker.py"
           def build_ass_header(width: int, height: int) -> str:
-              return f"[Script Info]\nScriptType: v4.00+\nPlayResX: {width}\nPlayResY: {height}\n"
+              return (
+                  "[Script Info]\n"
+                  "ScriptType: v4.00+\n"
+                  f"PlayResX: {width}\n"
+                  f"PlayResY: {height}\n\n"
+                  "[V4+ Styles]\n"
+                  "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+                  "Style: Default,Noto Sans Devanagari,46,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,2,1,2,60,60,120,1\n\n"
+                  "[Events]\n"
+                  "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+              )
           EOF
 
           cat << 'EOF' > "$BASE/screen_elements/video_main/subtitle_worker.py"
@@ -1126,12 +1284,13 @@ jobs:
               hi_c = split_two_words(hi_text) or ["हदीस शरीफ़"]
               ar_c = split_two_words(ar_text) or ["إنما الأعمال"]
               en_c = split_two_words(en_text) or ["Hadith Sharif"]
-              total = len(hi_c)
+              total = max(len(hi_c), len(ar_c), len(en_c), 1)
               out = []
               for i in range(total):
                   a = ar_c[min(len(ar_c) - 1, int(i * len(ar_c) / total))]
+                  h = hi_c[min(len(hi_c) - 1, int(i * len(hi_c) / total))]
                   e = en_c[min(len(en_c) - 1, int(i * len(en_c) / total))]
-                  out.append((a, hi_c[i], e))
+                  out.append((a, h, e))
               return out
           EOF
 
@@ -1144,6 +1303,23 @@ jobs:
           from screen_elements.three_language.arabic import get_arabic_font_path
           from screen_elements.three_language.hindi import get_hindi_font_path
           from screen_elements.three_language.english import get_english_font_path
+
+          try:
+              import arabic_reshaper
+              from bidi.algorithm import get_display
+              _HAS_RTL = True
+          except Exception:
+              _HAS_RTL = False
+
+          def _shape_arabic(txt: str) -> str:
+              if not txt:
+                  return ""
+              if _HAS_RTL:
+                  try:
+                      return get_display(arabic_reshaper.reshape(txt))
+                  except Exception:
+                      return txt
+              return txt
 
           def _load_font(path: Path | None, size: int):
               return ImageFont.truetype(str(path), size) if path and path.exists() else ImageFont.load_default()
@@ -1158,10 +1334,11 @@ jobs:
 
               box_top = start_y - int(55 * scale)
               box_bot = start_y + 2 * gap + int(55 * scale)
-              draw.rounded_rectangle([pad_x - 25, box_top, width - pad_x + 25, box_bot], radius=24, fill=(10, 16, 24, 165))
+              draw.rounded_rectangle([pad_x - 25, box_top, width - pad_x + 25, box_bot], radius=24, fill=(10, 16, 24, 170))
 
+              ar_shaped = _shape_arabic(ar_w)
               rows = [
-                  (ar_w, ARABIC_COLORS[idx % len(ARABIC_COLORS)], _load_font(get_arabic_font_path(), int(52 * scale))),
+                  (ar_shaped, ARABIC_COLORS[idx % len(ARABIC_COLORS)], _load_font(get_arabic_font_path(), int(52 * scale))),
                   (hi_w, HINDI_COLORS[idx % len(HINDI_COLORS)], _load_font(get_hindi_font_path(), int(46 * scale))),
                   (en_w, ENGLISH_COLORS[idx % len(ENGLISH_COLORS)], _load_font(get_english_font_path(), int(42 * scale))),
               ]
@@ -1176,6 +1353,9 @@ jobs:
               img.save(out_png, "PNG")
           EOF
 
+          # ==========================================
+          # 5. ENGINE COMPOSER & PIPELINE WORKER
+          # ==========================================
           cat << 'EOF' > "$BASE/engine/composer_worker.py"
           import random
           from pathlib import Path
@@ -1302,6 +1482,9 @@ jobs:
               return build_trilingual_video(mode=mode, cfg=cfg, live_send=live_send)
           EOF
 
+          # ==========================================
+          # 6. MEDIA RUNNERS & GDRIVE UPLOADERS
+          # ==========================================
           cat << 'EOF' > "$BASE/media/Long_3_to_10min/config.py"
           MODE = "long"
           EOF
@@ -1387,10 +1570,13 @@ jobs:
               main()
           EOF
 
+          # ==========================================
+          # 7. VERIFY & DOWNLOAD MISSING FONTS
+          # ==========================================
           cd "$GITHUB_WORKSPACE/dev_repo/$BASE"
           PYTHONPATH="$PWD" python3 -c "from screen_elements.three_language.font_downloader_worker import download_all_fonts; download_all_fonts()"
 
-      - name: "5. Commit & Push Fixed Video/ Files to Development"
+      - name: "5. Commit & Push Full Upgraded Video/ Files to Development"
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -1401,7 +1587,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Fix all bugs and wire Intro, Main, Outro, CTA pipeline without deleting files"
+            git commit -m "Full upgrade of Sawaj Studio Video/ modules with RTL support, full pipeline & zero delete"
             AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
             git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" push
             unset AUTH_B64
