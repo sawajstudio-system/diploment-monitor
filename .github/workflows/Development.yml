@@ -492,7 +492,7 @@ jobs:
 
           cat << 'EOF' > "$BASE/providers/guard.py"
           import time, traceback
-          from engine.paths import LOGS_DIR
+          from pathlib import Path
 
           def run_with_fallbacks(step_name: str, actions: list, default=None, retries: int = 1):
               for idx, fn in enumerate(actions):
@@ -502,8 +502,13 @@ jobs:
                           if res is not None and res != "" and res != []:
                               return res
                       except Exception as e:
-                          LOGS_DIR.mkdir(parents=True, exist_ok=True)
-                          with (LOGS_DIR / "guard.log").open("a", encoding="utf-8") as f:
+                          try:
+                              from engine.paths import LOGS_DIR
+                              LOGS_DIR.mkdir(parents=True, exist_ok=True)
+                              log_file = LOGS_DIR / "guard.log"
+                          except Exception:
+                              log_file = Path("guard.log")
+                          with log_file.open("a", encoding="utf-8") as f:
                               f.write(f"[{step_name}] chain={idx} retry={attempt} err={e}\n{traceback.format_exc()}\n")
                           time.sleep(0.4)
               return default
