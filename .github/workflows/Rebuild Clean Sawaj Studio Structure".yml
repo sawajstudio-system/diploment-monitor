@@ -1,21 +1,21 @@
-name: "Rebuild Full Clean Sawaj Studio (No Numbers)"
+name: "🚀 Rebuild Complete Video/ Architecture (Clean Reset)"
 
 on:
   workflow_dispatch:
     inputs:
       confirm_reset:
-        description: "Purana system delete karke naya full code structure banayein? (type YES)"
+        description: "Purana sara delete karke naya Video/ folder aur code banayein? (type YES)"
         type: string
         required: true
         default: "YES"
 
 concurrency:
-  group: sawaj-full-rebuild
+  group: sawaj-video-v3-rebuild
   cancel-in-progress: false
 
 jobs:
-  rebuild_full_repo:
-    name: "Write All Code & Push to Development"
+  rebuild_video_repo:
+    name: "Clean Old Files, Build Video/ Structure & Push"
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -43,67 +43,84 @@ jobs:
             clone "https://github.com/${TARGET_REPO}.git" "$WORK_DIR"
           unset AUTH_B64
 
-      - name: "3. Clean Old Files & Generate Complete Codebase (Only video/, No Numbers)"
+      - name: "3. Delete Old Structure & Create Complete Video/ Architecture"
         shell: bash
         run: |
           set -Eeuo pipefail
           cd "$GITHUB_WORKSPACE/dev_repo"
 
-          rm -rf "Sawaj studio" "video" ".video_root_path"
-          echo "video" > .video_root_path
+          # Purana sab kuch delete
+          rm -rf "Sawaj studio" "video" "Video" ".video_root_path"
+          echo "Video" > .video_root_path
 
-          BASE="video"
+          BASE="Video"
 
+          # Saare folders create karein
           mkdir -p \
-            "$BASE/bot/Render_part-asset/colors" \
-            "$BASE/bot/Render_part-asset/fonts" \
-            "$BASE/bot/Render_part-asset/intro" \
-            "$BASE/bot/Render_part-asset/lut_filters" \
-            "$BASE/bot/Render_part-asset/outro" \
-            "$BASE/bot/provider/clients" \
-            "$BASE/bot/provider/config" \
-            "$BASE/bot/provider/engines" \
-            "$BASE/bot/provider/error_guard" \
-            "$BASE/bot/provider/fallback" \
-            "$BASE/bot/provider/glossaries" \
-            "$BASE/bot/provider/hadith" \
-            "$BASE/bot/provider/templates" \
-            "$BASE/bot/provider/thumbnails" \
-            "$BASE/bot/provider/tts" \
-            "$BASE/bot/video_worker/config" \
-            "$BASE/bot/video_worker/core" \
-            "$BASE/bot/video_worker/effects" \
-            "$BASE/bot/video_worker/logs" \
-            "$BASE/bot/video_worker/temp" \
-            "$BASE/long" \
-            "$BASE/short" \
-            "$BASE/story"
+            "$BASE/media/Long_3_to_10min" \
+            "$BASE/media/Short_1_to_2min" \
+            "$BASE/media/Story_50_to_55sec" \
+            "$BASE/screen_elements/3_language" \
+            "$BASE/screen_elements/intro_3_to_5sec" \
+            "$BASE/screen_elements/video_main" \
+            "$BASE/screen_elements/outro_3_to_5sec" \
+            "$BASE/screen_elements/cta_3_to_5sec" \
+            "$BASE/asset/logo" \
+            "$BASE/asset/font" \
+            "$BASE/asset/emoji" \
+            "$BASE/engine" \
+            "$BASE/providers/ai_text" \
+            "$BASE/providers/islamic_data" \
+            "$BASE/providers/tts_voice" \
+            "$BASE/providers/stock_media" \
+            "$BASE/providers/avatar_cloud"
 
-          # ---------------- ROOT FILES ----------------
-          cat << 'EOF' > "$BASE/.gitignore"
+          # __init__.py files
+          touch \
+            "$BASE/__init__.py" \
+            "$BASE/media/__init__.py" \
+            "$BASE/media/Long_3_to_10min/__init__.py" \
+            "$BASE/media/Short_1_to_2min/__init__.py" \
+            "$BASE/media/Story_50_to_55sec/__init__.py" \
+            "$BASE/screen_elements/__init__.py" \
+            "$BASE/screen_elements/3_language/__init__.py" \
+            "$BASE/screen_elements/intro_3_to_5sec/__init__.py" \
+            "$BASE/screen_elements/video_main/__init__.py" \
+            "$BASE/screen_elements/outro_3_to_5sec/__init__.py" \
+            "$BASE/screen_elements/cta_3_to_5sec/__init__.py" \
+            "$BASE/asset/__init__.py" \
+            "$BASE/asset/logo/__init__.py" \
+            "$BASE/asset/font/__init__.py" \
+            "$BASE/asset/emoji/__init__.py" \
+            "$BASE/engine/__init__.py" \
+            "$BASE/providers/__init__.py" \
+            "$BASE/providers/ai_text/__init__.py" \
+            "$BASE/providers/islamic_data/__init__.py" \
+            "$BASE/providers/tts_voice/__init__.py" \
+            "$BASE/providers/stock_media/__init__.py" \
+            "$BASE/providers/avatar_cloud/__init__.py"
+
+          # ==========================================
+          # 1. ENGINE CORE FILES
+          # ==========================================
+          cat << 'EOF' > "$BASE/engine/.gitignore"
           **/__pycache__/
           *.py[cod]
           temp/
-          *.tmp
-          .DS_Store
-          Thumbs.db
-          .vscode/
-          .idea/
-          *.swp
+          logs/
+          *.mp4
+          *.mp3
+          *.png
+          *.ass
           .env
-          .env.local
           EOF
 
-          cat << 'EOF' > "$BASE/README.md"
-          # Sawaj Studio
-
-          Trilingual (Arabic + Hindi + English) video pipeline under `video/`.
+          cat << 'EOF' > "$BASE/engine/README.md"
+          # Sawaj Studio Video Engine v3
+          Modular Trilingual (Arabic + Hindi + English) Automated Video Pipeline.
           EOF
 
-          touch "$BASE/__init__.py" "$BASE/bot/__init__.py" "$BASE/bot/provider/__init__.py" "$BASE/bot/video_worker/__init__.py"
-          touch "$BASE/bot/Render_part-asset/fonts/.gitkeep" "$BASE/bot/video_worker/logs/.gitkeep" "$BASE/bot/video_worker/temp/.gitkeep"
-
-          cat << 'EOF' > "$BASE/requirements.txt"
+          cat << 'EOF' > "$BASE/engine/requirements.txt"
           requests
           edge-tts
           google-api-python-client
@@ -115,128 +132,649 @@ jobs:
           PyYAML
           EOF
 
-          cat << 'EOF' > "$BASE/main.py"
-          import argparse
-          import json
-          import os
-          import sys
+          cat << 'EOF' > "$BASE/engine/paths.py"
           from pathlib import Path
 
-          ROOT = Path(__file__).resolve().parent
-          for p in [str(ROOT), str(ROOT / "bot"), str(ROOT / "bot" / "video_worker")]:
-              if p not in sys.path:
-                  sys.path.insert(0, p)
+          ENGINE_DIR = Path(__file__).resolve().parent
+          VIDEO_ROOT = ENGINE_DIR.parent
+          MEDIA_DIR = VIDEO_ROOT / "media"
+          SCREEN_DIR = VIDEO_ROOT / "screen_elements"
+          ASSET_DIR = VIDEO_ROOT / "asset"
+          FONT_DIR = ASSET_DIR / "font"
+          LOGO_DIR = ASSET_DIR / "logo"
+          EMOJI_DIR = ASSET_DIR / "emoji"
+          PROVIDERS_DIR = VIDEO_ROOT / "providers"
+          TEMP_DIR = ENGINE_DIR / "temp"
+          LOGS_DIR = ENGINE_DIR / "logs"
 
-          from story.render import run as run_story
-          from short.render import run as run_short
-          from long.render import run as run_long
-
-
-          def main():
-              parser = argparse.ArgumentParser()
-              parser.add_argument("mode", nargs="?", default="story", choices=["long", "short", "story"])
-              parser.add_argument("--lang", default="trilingual")
-              args = parser.parse_args()
-
-              live_send = (os.getenv("SEND_TELEGRAM", "true").strip().lower() == "true")
-
-              if args.mode == "long":
-                  res = run_long(lang=args.lang, live_send=live_send)
-              elif args.mode == "short":
-                  res = run_short(lang=args.lang, live_send=live_send)
-              else:
-                  res = run_story(lang=args.lang, live_send=live_send)
-
-              print(json.dumps(res, ensure_ascii=False))
-
-
-          if __name__ == "__main__":
-              main()
+          def ensure_runtime_dirs():
+              TEMP_DIR.mkdir(parents=True, exist_ok=True)
+              LOGS_DIR.mkdir(parents=True, exist_ok=True)
+              FONT_DIR.mkdir(parents=True, exist_ok=True)
+              EMOJI_DIR.mkdir(parents=True, exist_ok=True)
           EOF
 
-          # ---------------- MODE PACKAGES ----------------
-          for mode_name, w, h, min_d in [("story", 1080, 1920, 16.0), ("short", 1080, 1920, 30.0), ("long", 1920, 1080, 60.0)]:
-            echo "\"\"\"Sawaj Studio ${mode_name} mode.\"\"\"" > "$BASE/${mode_name}/__init__.py"
-            cat << EOF > "$BASE/${mode_name}/config.py"
-          MODE = "${mode_name}"
-          WIDTH = ${w}
-          HEIGHT = ${h}
-          FPS = 24
-          CRF = 22
-          MIN_DURATION = ${min_d}
-          EOF
-            cat << EOF > "$BASE/${mode_name}/render.py"
-          from ${mode_name}.config import MODE, WIDTH, HEIGHT, FPS
-          from bot.video_worker.core.composer import compose_video
+          cat << 'EOF' > "$BASE/engine/settings.py"
+          import os
 
+          APP_NAME = "Sawaj Studio"
+          TIMEZONE = "Asia/Kolkata"
+          DEFAULT_LANG = os.getenv("APP_LANG", "trilingual")
+          SEND_TELEGRAM = os.getenv("SEND_TELEGRAM", "true").strip().lower() == "true"
 
-          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
-              return compose_video(mode=MODE, width=WIDTH, height=HEIGHT, fps=FPS, lang=lang, live_send=live_send)
-
-
-          def main(lang: str = "trilingual") -> dict:
-              return run(lang=lang, live_send=True)
-          EOF
-          done
-
-          # ---------------- RENDER PART ASSETS ----------------
-          cat << 'EOF' > "$BASE/bot/Render_part-asset/colors/colors.json"
-          {
-            "gold": "#FFD700",
-            "dark_bg": "#101820",
-            "white": "#FFFFFF",
-            "accent": "#64DFDF"
+          MODE_SPECS = {
+              "long": {"width": 1920, "height": 1080, "fps": 24, "crf": 22, "min_sec": 180.0, "max_sec": 600.0},
+              "short": {"width": 1080, "height": 1920, "fps": 24, "crf": 22, "min_sec": 60.0, "max_sec": 120.0},
+              "story": {"width": 1080, "height": 1920, "fps": 24, "crf": 22, "min_sec": 50.0, "max_sec": 55.0},
           }
           EOF
 
-          cat << 'EOF' > "$BASE/bot/Render_part-asset/colors/palette.py"
-          import json
+          cat << 'EOF' > "$BASE/engine/config.py"
+          from engine.settings import MODE_SPECS
+
+          def get_mode_config(mode: str) -> dict:
+              return MODE_SPECS.get(mode, MODE_SPECS["story"])
+          EOF
+
+          cat << 'EOF' > "$BASE/engine/status.py"
+          import json, os, time, urllib.request
+          from datetime import datetime
+
+          class LiveStatusTracker:
+              def __init__(self, mode: str, enabled: bool = True):
+                  self.mode = mode
+                  self.enabled = enabled
+                  self.token = (os.getenv("TELEGRAM_API_REPORT_TOKEN") or "").strip()
+                  self.chat_id = (os.getenv("TELEGRAM_API_REPORT_CHAT_ID") or "").strip()
+                  self.message_id = None
+                  self.started_at = datetime.now().strftime("%H:%M:%S")
+                  self.steps = {}
+                  self.last_edit = 0.0
+
+              def _send(self, method: str, payload: dict):
+                  if not (self.enabled and self.token and self.chat_id):
+                      return None
+                  try:
+                      req = urllib.request.Request(
+                          f"https://api.telegram.org/bot{self.token}/{method}",
+                          data=json.dumps(payload).encode("utf-8"),
+                          headers={"Content-Type": "application/json"},
+                          method="POST",
+                      )
+                      with urllib.request.urlopen(req, timeout=15) as r:
+                          return json.loads(r.read().decode("utf-8"))
+                  except Exception:
+                      return None
+
+              def update(self, step: str, ok: bool, info: str = "", force: bool = False):
+                  self.steps[step] = f"{'🟢' if ok else '🔴'} {info}".strip()
+                  now = time.monotonic()
+                  if not force and (now - self.last_edit) < 1.5:
+                      return
+                  lines = [f"📡 Sawaj Studio [{self.mode.upper()}] | {self.started_at}", ""]
+                  for k, v in self.steps.items():
+                      lines.append(f"• {k}: {v}")
+                  text = "\n".join(lines)[:3900]
+                  if self.message_id:
+                      res = self._send("editMessageText", {"chat_id": self.chat_id, "message_id": self.message_id, "text": text})
+                      if res and res.get("ok"):
+                          self.last_edit = now
+                          return
+                  res = self._send("sendMessage", {"chat_id": self.chat_id, "text": text})
+                  if res and res.get("ok"):
+                      self.message_id = res["result"]["message_id"]
+                      self.last_edit = now
+          EOF
+
+          cat << 'EOF' > "$BASE/engine/job_queue_worker.py"
+          class JobQueue:
+              def __init__(self):
+                  self._queue = []
+              def push(self, job: dict):
+                  self._queue.append(job)
+              def pop(self):
+                  return self._queue.pop(0) if self._queue else None
+          EOF
+
+          cat << 'EOF' > "$BASE/engine/audio_utils_worker.py"
+          import math, subprocess
           from pathlib import Path
 
-          COLORS_FILE = Path(__file__).with_name("colors.json")
-
-
-          def load_palette() -> dict:
-              if COLORS_FILE.exists():
-                  return json.loads(COLORS_FILE.read_text(encoding="utf-8"))
-              return {"gold": "#FFD700", "dark_bg": "#101820", "white": "#FFFFFF"}
+          def get_audio_duration(audio_path: str | None, fallback: float = 50.0) -> float:
+              if not audio_path or not Path(audio_path).exists():
+                  return fallback
+              try:
+                  cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)]
+                  val = float(subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip())
+                  return val if math.isfinite(val) and val > 1.0 else fallback
+              except Exception:
+                  return fallback
           EOF
 
-          cat << 'EOF' > "$BASE/bot/Render_part-asset/intro/curtain_intro.py"
-          from bot.video_worker.effects.transitions import render_curtain_segment
+          cat << 'EOF' > "$BASE/engine/voice_mixer_worker.py"
+          from pathlib import Path
 
-
-          def build_intro(out_path, width, height, fps, style_name=None, theme=None, meta=None):
-              return render_curtain_segment(
-                  out_path=out_path,
-                  width=width,
-                  height=height,
-                  fps=fps,
-                  kind="intro",
-                  style_name=style_name,
-                  theme=theme,
-                  meta=meta,
-              )
+          def prepare_voice_track(voice_path: str | None) -> str | None:
+              return voice_path if voice_path and Path(voice_path).exists() else None
           EOF
 
-          cat << 'EOF' > "$BASE/bot/Render_part-asset/outro/curtain_outro.py"
-          from bot.video_worker.effects.transitions import render_curtain_segment
+          cat << 'EOF' > "$BASE/engine/music_mixer_worker.py"
+          from pathlib import Path
 
-
-          def build_outro(out_path, width, height, fps, style_name=None, theme=None, meta=None):
-              return render_curtain_segment(
-                  out_path=out_path,
-                  width=width,
-                  height=height,
-                  fps=fps,
-                  kind="outro",
-                  style_name=style_name,
-                  theme=theme,
-                  meta=meta,
-              )
+          def prepare_music_track(music_path: str | None) -> str | None:
+              return music_path if music_path and Path(music_path).exists() else None
           EOF
 
-          cat << 'EOF' > "$BASE/bot/Render_part-asset/lut_filters/cinematic_look.cube"
+          cat << 'EOF' > "$BASE/engine/clip_cutter_worker.py"
+          from pathlib import Path
+
+          def verify_bg_clip(clip_path: str | None) -> str | None:
+              return clip_path if clip_path and Path(clip_path).exists() else None
+          EOF
+
+          cat << 'EOF' > "$BASE/engine/ffmpeg_render_worker.py"
+          import subprocess
+          from pathlib import Path
+
+          def render_final_mp4(bg_file, overlays, voice_file, music_file, out_path, width, height, fps, duration, crf=22) -> bool:
+              cmd = ["ffmpeg", "-y"]
+              if bg_file and Path(bg_file).exists():
+                  cmd.extend(["-stream_loop", "-1", "-i", str(bg_file)])
+              else:
+                  cmd.extend(["-f", "lavfi", "-i", f"color=c=0x101820:s={width}x{height}:r={fps}:d={duration}"])
+
+              ov_start = 1
+              for png_path, _, _ in overlays:
+                  cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
+
+              idx = ov_start + len(overlays)
+              v_idx = idx if (voice_file and Path(voice_file).exists()) else None
+              if v_idx is not None:
+                  cmd.extend(["-i", str(voice_file)])
+                  idx += 1
+
+              m_idx = idx if (music_file and Path(music_file).exists()) else None
+              if m_idx is not None:
+                  cmd.extend(["-i", str(music_file)])
+                  idx += 1
+
+              filters = [f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps}[vbase]"]
+              cur = "vbase"
+              for i, (_, t0, t1) in enumerate(overlays):
+                  nxt = f"vov{i}"
+                  filters.append(f"[{cur}][{ov_start + i}:v]overlay=0:0:enable='between(t,{t0},{t1})':shortest=1[{nxt}]")
+                  cur = nxt
+
+              if v_idx is not None and m_idx is not None:
+                  filters.append(f"[{v_idx}:a]volume=1.0[va];[{m_idx}:a]volume=0.20[ma];[va][ma]amix=inputs=2:duration=first[aout]")
+              elif v_idx is None and m_idx is None:
+                  cmd.extend(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
+                  filters.append(f"[{idx}:a]atrim=0:{duration},asetpts=PTS-STARTPTS[aout]")
+
+              cmd.extend(["-filter_complex", ";".join(filters), "-map", f"[{cur}]"])
+              if (v_idx is not None and m_idx is not None) or (v_idx is None and m_idx is None):
+                  cmd.extend(["-map", "[aout]"])
+              elif v_idx is not None:
+                  cmd.extend(["-map", f"{v_idx}:a"])
+              elif m_idx is not None:
+                  cmd.extend(["-map", f"{m_idx}:a"])
+
+              cmd.extend(["-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out_path)])
+              proc = subprocess.run(cmd, capture_output=True, text=True)
+              return proc.returncode == 0 and Path(out_path).exists()
+          EOF
+
+          # ==========================================
+          # 2. PROVIDERS (BASE, GUARD, AI, ISLAMIC, TTS, STOCK, AVATAR)
+          # ==========================================
+          cat << 'EOF' > "$BASE/providers/base.py"
+          def format_prompt(prompt: str, tone: str = "calm and peaceful") -> str:
+              return f"Write in a {tone} tone. Make it unique and engaging.\n\n{prompt}"
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/guard.py"
+          import time, traceback
+          from engine.paths import LOGS_DIR
+
+          def run_with_fallbacks(step_name: str, actions: list, default=None, retries: int = 1):
+              for idx, fn in enumerate(actions):
+                  for attempt in range(retries + 1):
+                      try:
+                          res = fn()
+                          if res is not None and res != "" and res != []:
+                              return res
+                      except Exception as e:
+                          LOGS_DIR.mkdir(parents=True, exist_ok=True)
+                          with (LOGS_DIR / "guard.log").open("a", encoding="utf-8") as f:
+                              f.write(f"[{step_name}] chain={idx} retry={attempt} err={e}\n{traceback.format_exc()}\n")
+                          time.sleep(0.5)
+              return default
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/gemini_fetching.py"
+          import os, random, requests
+          from providers.base import format_prompt
+
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              key = os.getenv("GEMINI_API_KEY")
+              if not key: return None
+              tone = random.choice(["emotional", "motivational", "calm and peaceful", "storytelling"])
+              url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
+              payload = {"contents": [{"parts": [{"text": format_prompt(prompt, tone)}]}], "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.9}}
+              try:
+                  r = requests.post(url, json=payload, timeout=30)
+                  if r.status_code == 200:
+                      return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/groq_fetching.py"
+          import os, requests
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              key = os.getenv("GROQ_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  if r.status_code == 200:
+                      return r.json()["choices"][0]["message"]["content"].strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/openrouter_fetching.py"
+          import os, requests
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              key = os.getenv("OPENROUTER_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "openai/gpt-4o-mini", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  if r.status_code == 200:
+                      return r.json()["choices"][0]["message"]["content"].strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/cloudflare_fetching.py"
+          import os, requests
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              acc, tok = os.getenv("CLOUDFLARE_ACCOUNT_ID"), os.getenv("CLOUDFLARE_API_TOKEN")
+              if not acc or not tok: return None
+              try:
+                  r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast", headers={"Authorization": f"Bearer {tok}"}, json={"messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  if r.status_code == 200:
+                      return r.json().get("result", {}).get("response", "").strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/cohere_fetching.py"
+          import os, requests
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              key = os.getenv("COHERE_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.post("https://api.cohere.com/v2/chat", headers={"Authorization": f"Bearer {key}"}, json={"model": "command-r-plus", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  if r.status_code == 200:
+                      return r.json()["message"]["content"][0]["text"].strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/huggingface_fetching.py"
+          import os
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              return None if not os.getenv("HUGGINGFACE_API_KEY") else None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/nvidia_fetching.py"
+          import os, requests
+          def fetch_ai(prompt: str, max_tokens: int = 500):
+              key = os.getenv("NVIDIA_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.post("https://integrate.api.nvidia.com/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "nvidia/llama-3.1-nemotron-70b-instruct", "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}, timeout=30)
+                  if r.status_code == 200:
+                      return r.json()["choices"][0]["message"].get("content", "").strip()
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/ai_text/translator_fetching.py"
+          import requests
+          from providers.ai_text.gemini_fetching import fetch_ai as gemini_ai
+          from providers.ai_text.groq_fetching import fetch_ai as groq_ai
+          from providers.ai_text.openrouter_fetching import fetch_ai as openrouter_ai
+
+          def generate_ai_text(prompt: str, max_tokens: int = 500):
+              for fn in (gemini_ai, groq_ai, openrouter_ai):
+                  res = fn(prompt, max_tokens)
+                  if res:
+                      return res
+              return None
+
+          def translate_text(text: str, target_lang: str = "hi") -> str:
+              res = generate_ai_text(f"Translate this accurately into {target_lang}. Output ONLY the translation:\n\n{text}", 500)
+              if res:
+                  return res.strip()
+              try:
+                  r = requests.get("https://api.mymemory.translated.net/get", params={"q": text[:450], "langpair": f"en|{target_lang}"}, timeout=15)
+                  if r.status_code == 200:
+                      return r.json().get("responseData", {}).get("translatedText", "").strip()
+              except Exception:
+                  pass
+              return ""
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/islamic_data/fawaz_fetching.py"
+          import random, requests
+
+          BOOKS = [("bukhari", "Sahih al-Bukhari"), ("muslim", "Sahih Muslim"), ("tirmidhi", "Jami at-Tirmidhi"), ("abudawud", "Sunan Abi Dawud")]
+
+          def fetch_hadith():
+              for code, name in random.sample(BOOKS, len(BOOKS)):
+                  try:
+                      num = random.randint(1, 200)
+                      r = requests.get(f"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-{code}/{num}.json", timeout=12)
+                      if r.status_code == 200:
+                          data = r.json()
+                          txt = data["hadiths"][0]["text"] if isinstance(data.get("hadiths"), list) and data["hadiths"] else data.get("text", "")
+                          if txt:
+                              return {"book": name, "number": str(num), "english": txt.strip(), "arabic": ""}
+                  except Exception:
+                      continue
+              return {"book": "Sahih al-Bukhari", "number": "1", "arabic": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ", "english": "The reward of deeds depends upon the intentions."}
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/islamic_data/get_hadith_fetching.py"
+          from providers.islamic_data.fawaz_fetching import fetch_hadith
+          def get_daily_hadith():
+              return fetch_hadith()
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/islamic_data/hijri_date_fetching.py"
+          from datetime import datetime
+          def get_hijri_date():
+              return {"gregorian": datetime.now().strftime("%Y-%m-%d"), "hijri": ""}
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/tts_voice/tts_base.py"
+          def clean_tts_text(text: str) -> str:
+              return " ".join((text or "").split())
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/tts_voice/elevenlabs_fetching.py"
+          import os, requests
+          from pathlib import Path
+          from providers.tts_voice.tts_base import clean_tts_text
+
+          def synth_elevenlabs(text: str, output_path: str):
+              key = os.getenv("ELEVENLABS_API_KEY")
+              if not key: return None
+              url = "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB"
+              try:
+                  r = requests.post(url, headers={"xi-api-key": key, "Content-Type": "application/json"}, json={"text": clean_tts_text(text), "model_id": "eleven_multilingual_v2"}, timeout=60)
+                  if r.status_code == 200 and len(r.content) > 1000:
+                      Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                      Path(output_path).write_bytes(r.content)
+                      return output_path
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/tts_voice/edge_tts_fetching.py"
+          import asyncio
+          from pathlib import Path
+          import edge_tts
+          from providers.tts_voice.tts_base import clean_tts_text
+
+          def synth_edge_tts(text: str, output_path: str, voice: str = "hi-IN-MadhurNeural"):
+              try:
+                  Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                  async def _run():
+                      comm = edge_tts.Communicate(clean_tts_text(text), voice)
+                      await comm.save(output_path)
+                  asyncio.run(_run())
+                  if Path(output_path).exists() and Path(output_path).stat().st_size > 1000:
+                      return output_path
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/tts_voice/unreal_tts_fetching.py"
+          def synth_unreal_tts(text: str, output_path: str):
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/stock_media/pexels_video_fetching.py"
+          import os, random, requests
+          from pathlib import Path
+
+          def fetch_pexels(query: str, output_path: str, orientation: str = "portrait"):
+              key = os.getenv("PEXELS_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.get(f"https://api.pexels.com/videos/search?query={query}&orientation={orientation}&page={random.randint(1,5)}&per_page=10", headers={"Authorization": key}, timeout=15)
+                  if r.status_code == 200:
+                      vids = r.json().get("videos", [])
+                      random.shuffle(vids)
+                      for v in vids:
+                          files = v.get("video_files", [])
+                          if files:
+                              data = requests.get(files[0]["link"], timeout=30).content
+                              if len(data) > 10000:
+                                  Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                                  Path(output_path).write_bytes(data)
+                                  return output_path
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/stock_media/pixabay_video_fetching.py"
+          import os, random, requests
+          from pathlib import Path
+
+          def fetch_pixabay_vid(query: str, output_path: str, orientation: str = "portrait"):
+              key = os.getenv("PIXABAY_API_KEY")
+              if not key: return None
+              orient = "horizontal" if orientation == "landscape" else "vertical"
+              try:
+                  r = requests.get(f"https://pixabay.com/api/videos/?key={key}&q={query}&orientation={orient}&page={random.randint(1,4)}&per_page=10", timeout=15)
+                  if r.status_code == 200:
+                      hits = r.json().get("hits", [])
+                      random.shuffle(hits)
+                      for h in hits:
+                          url = h.get("videos", {}).get("large", {}).get("url")
+                          if url:
+                              data = requests.get(url, timeout=30).content
+                              if len(data) > 10000:
+                                  Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                                  Path(output_path).write_bytes(data)
+                                  return output_path
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/stock_media/coverr_fetching.py"
+          import os, random, requests
+          from pathlib import Path
+
+          def fetch_coverr(query: str, output_path: str):
+              key = os.getenv("COVERR_API_KEY")
+              if not key: return None
+              try:
+                  r = requests.get(f"https://api.coverr.co/videos?query={query}&page={random.randint(1,4)}&page_size=10", headers={"Authorization": f"Bearer {key}"}, timeout=15)
+                  if r.status_code == 200:
+                      hits = r.json().get("hits", [])
+                      random.shuffle(hits)
+                      for h in hits:
+                          url = h.get("urls", {}).get("mp4")
+                          if url:
+                              data = requests.get(url, timeout=30).content
+                              if len(data) > 10000:
+                                  Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                                  Path(output_path).write_bytes(data)
+                                  return output_path
+              except Exception:
+                  pass
+              return None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/stock_media/freesound_fetching.py"
+          import os, subprocess, requests
+          from pathlib import Path
+
+          def fetch_freesound_music(duration: float, output_path: str):
+              key = os.getenv("FREESOUND_API_KEY")
+              if key:
+                  try:
+                      r = requests.get("https://freesound.org/apiv2/search/text/", params={"query": "soft ambient peaceful islamic", "token": key, "fields": "previews", "page_size": 5}, timeout=15)
+                      if r.status_code == 200:
+                          res = r.json().get("results", [])
+                          if res:
+                              url = res[0].get("previews", {}).get("preview-hq-mp3")
+                              if url:
+                                  raw = f"{output_path}.raw.mp3"
+                                  Path(raw).write_bytes(requests.get(url, timeout=30).content)
+                                  subprocess.run(f'ffmpeg -y -stream_loop -1 -i "{raw}" -t {duration} -c:a libmp3lame -b:a 192k "{output_path}"', shell=True, check=True, capture_output=True)
+                                  Path(raw).unlink(missing_ok=True)
+                                  return output_path
+                  except Exception:
+                      pass
+              subprocess.run(f'ffmpeg -y -f lavfi -i "sine=frequency=110:duration={duration}" -af "volume=0.10" -c:a libmp3lame "{output_path}"', shell=True, capture_output=True)
+              return output_path if Path(output_path).exists() else None
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/stock_media/pixabay_music_fetching.py"
+          from providers.stock_media.freesound_fetching import fetch_freesound_music
+          def fetch_music(duration: float, output_path: str):
+              return fetch_freesound_music(duration, output_path)
+          EOF
+
+          cat << 'EOF' > "$BASE/providers/avatar_cloud/tavus_video_fetching.py"
+          def fetch_tavus_avatar(script: str):
+              return None
+          EOF
+
+          # ==========================================
+          # 3. ASSETS (FONT DOWNLOADER + EMOJI LOADER)
+          # ==========================================
+          cat << 'EOF' > "$BASE/screen_elements/3_language/font_downloader_worker.py"
+          import urllib.request
+          from engine.paths import FONT_DIR
+
+          FONT_URLS = {
+              "Amiri-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Regular.ttf",
+              "Amiri-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf",
+              "ScheherazadeNew-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
+              "ScheherazadeNew-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/scheherazadenew/ScheherazadeNew-Bold.ttf",
+              "NotoNaskhArabic-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+              "NotoNaskhArabic-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+              "Cairo-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf",
+              "ArefRuqaa-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/arefruqaa/ArefRuqaa-Regular.ttf",
+              "NotoSansDevanagari-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+              "NotoSansDevanagari-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+              "NotoSerifDevanagari-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/notoserifdevanagari/NotoSerifDevanagari%5Bwdth%2Cwght%5D.ttf",
+              "PalanquinDark-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/palanquindark/PalanquinDark-Bold.ttf",
+              "AnekDevanagari-Medium.ttf": "https://github.com/google/fonts/raw/main/ofl/anekdevanagari/AnekDevanagari%5Bwdth%2Cwght%5D.ttf",
+              "Gotu-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/gotu/Gotu-Regular.ttf",
+              "Inter-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+              "Inter-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+              "Montserrat-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+              "Lora-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/lora/Lora%5Bwght%5D.ttf",
+              "DMSans-Medium.ttf": "https://github.com/google/fonts/raw/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf",
+          }
+
+          def download_all_fonts():
+              FONT_DIR.mkdir(parents=True, exist_ok=True)
+              for fname, url in FONT_URLS.items():
+                  dest = FONT_DIR / fname
+                  if not dest.exists() or dest.stat().st_size < 1000:
+                      try:
+                          urllib.request.urlretrieve(url, dest)
+                      except Exception:
+                          pass
+          EOF
+
+          cat << 'EOF' > "$BASE/asset/emoji/emoji_loader_worker.py"
+          from engine.paths import EMOJI_DIR
+
+          def get_emoji_path(name: str):
+              p = EMOJI_DIR / f"{name}.png"
+              return str(p) if p.exists() else None
+          EOF
+
+          # ==========================================
+          # 4. SCREEN ELEMENTS (3_LANGUAGE, INTRO, MAIN, OUTRO, CTA)
+          # ==========================================
+          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic_colors.py"
+          ARABIC_COLORS = ["#FFD166", "#80ED99", "#48CAE4", "#F4A261"]
+          EOF
+          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi_colors.py"
+          HINDI_COLORS = ["#4CC9F0", "#F72585", "#FFB703", "#90E0EF"]
+          EOF
+          cat << 'EOF' > "$BASE/screen_elements/3_language/english_colors.py"
+          ENGLISH_COLORS = ["#FF9F1C", "#FFD166", "#A8DADC", "#F9C74F"]
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic_translator.py"
+          from providers.ai_text.translator_fetching import translate_text
+          def to_arabic(en_text: str) -> str:
+              return translate_text(en_text, "ar") or "إنما الأعمال بالنيات"
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi_translator.py"
+          from providers.ai_text.translator_fetching import translate_text
+          def to_hindi(en_text: str) -> str:
+              return translate_text(en_text, "hi") or "इस्लामी मार्गदर्शन और हदीस शरीफ़"
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/3_language/english_translator.py"
+          def to_english(en_text: str) -> str:
+              return en_text.strip()
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/3_language/arabic.py"
+          FONT_CANDIDATES = ["NotoNaskhArabic-Bold.ttf", "Amiri-Bold.ttf", "Cairo-Bold.ttf"]
+          EOF
+          cat << 'EOF' > "$BASE/screen_elements/3_language/hindi.py"
+          FONT_CANDIDATES = ["NotoSansDevanagari-Bold.ttf", "PalanquinDark-Bold.ttf", "Gotu-Regular.ttf"]
+          EOF
+          cat << 'EOF' > "$BASE/screen_elements/3_language/english.py"
+          FONT_CANDIDATES = ["Inter-Bold.ttf", "Montserrat-Bold.ttf", "Lora-Regular.ttf"]
+          EOF
+
+          # Intro, Main, Outro, CTA modules
+          for sec in intro_3_to_5sec video_main outro_3_to_5sec cta_3_to_5sec; do
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/palette.py"
+          PALETTE = {"bg": "#101820", "gold": "#FFD700", "white": "#FFFFFF", "accent": "#4CC9F0"}
+          EOF
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/gradient.py"
+          def gradient_colors():
+              return ("0x101820", "0x1d3557")
+          EOF
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/visual_fx_worker.py"
+          def apply_fx_spec():
+              return {"vignette": True}
+          EOF
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/transitions_worker.py"
+          def fade_filter(dur: float = 0.4):
+              return f"fade=t=in:st=0:d={dur}"
+          EOF
+          done
+
+          for sec in intro_3_to_5sec video_main outro_3_to_5sec; do
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/cinematic_look.cube"
           TITLE "Sawaj Studio Cinematic Look"
           LUT_3D_SIZE 2
           0.0 0.0 0.0
@@ -248,1856 +786,313 @@ jobs:
           0.0 1.0 1.0
           1.0 1.0 1.0
           EOF
+          done
 
-          # ---------------- PROVIDER: CONFIG & GLOSSARIES & TEMPLATES ----------------
-          cat << 'EOF' > "$BASE/bot/provider/config/app_config.json"
-          {
-            "app_name": "Sawaj Studio",
-            "version": "2.0.0",
-            "timezone": "Asia/Kolkata",
-            "default_language": "trilingual"
-          }
+          for sec in intro_3_to_5sec outro_3_to_5sec cta_3_to_5sec; do
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/music_mixer_worker.py"
+          def section_music_volume():
+              return 0.22
+          EOF
+          done
+
+          for sec in intro_3_to_5sec outro_3_to_5sec; do
+            cat << 'EOF' > "$BASE/screen_elements/${sec}/voice_mixer_worker.py"
+          def section_voice_volume():
+              return 1.0
+          EOF
+          done
+
+          cat << 'EOF' > "$BASE/screen_elements/intro_3_to_5sec/intro_ai_worker.py"
+          from providers.ai_text.translator_fetching import generate_ai_text
+          def get_intro_text() -> str:
+              return generate_ai_text("Write a 3-word Islamic video intro title. Only output text.", 20) or "SAWAJ STUDIO Presents"
           EOF
 
-          cat << 'EOF' > "$BASE/bot/provider/config/ar_font_settings.json"
-          {
-            "font": "NotoNaskhArabic-Bold.ttf",
-            "size": 46,
-            "style_name": "Arabic",
-            "rtl": true
-          }
+          cat << 'EOF' > "$BASE/screen_elements/outro_3_to_5sec/outro_ai_worker.py"
+          from providers.ai_text.translator_fetching import generate_ai_text
+          def get_outro_text() -> str:
+              return generate_ai_text("Write a 3-word Islamic video outro phrase. Only output text.", 20) or "JazakAllah Khair"
           EOF
 
-          cat << 'EOF' > "$BASE/bot/provider/config/en_font_settings.json"
-          {
-            "font": "NotoSans-Bold.ttf",
-            "size": 38,
-            "style_name": "English"
-          }
+          cat << 'EOF' > "$BASE/screen_elements/cta_3_to_5sec/cta_ai_worker.py"
+          from providers.ai_text.translator_fetching import generate_ai_text
+          def get_cta_text() -> str:
+              return generate_ai_text("Write a 4-word Call To Action for Islamic video.", 20) or "Like • Subscribe • Comment • Follow"
           EOF
 
-          cat << 'EOF' > "$BASE/bot/provider/config/hi_font_settings.json"
-          {
-            "font": "NotoSansDevanagari-Bold.ttf",
-            "size": 42,
-            "style_name": "Hindi"
-          }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/config/video_settings.json"
-          {
-            "long": {"width": 1920, "height": 1080, "fps": 24, "crf": 22},
-            "short": {"width": 1080, "height": 1920, "fps": 24, "crf": 22},
-            "story": {"width": 1080, "height": 1920, "fps": 24, "crf": 22}
-          }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/glossaries/ar_strings.json"
-          {
-            "bismillah": "بسم الله الرحمن الرحيم",
-            "salam": "السلام عليكم",
-            "jazak": "جزاك الله خير"
-          }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/glossaries/en_strings.json"
-          {
-            "intro_default": "SAWAJ STUDIO Presents",
-            "outro_default": "JazakAllah Khair",
-            "cta_default": "Like • Subscribe • Comment • Follow"
-          }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/glossaries/hi_strings.json"
-          {
-            "intro_default": "सवाज स्टूडियो प्रस्तुत करता है",
-            "outro_default": "जज़ाकअल्लाह खैर",
-            "cta_default": "लाइक • सब्सक्राइब • कमेंट • फॉलो",
-            "hadith_prefix": "हदीस शरीफ"
-          }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/arabic_style.json"
-          {"primary_color": "&H00FFFFFF&", "outline": 3, "shadow": 2, "margin_v": 760, "rtl": true}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/cta_default.json"
-          {"text": "Like • Subscribe • Comment • Follow", "duration": 3.5}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/default_template.json"
-          {"template": "story_default", "language": "trilingual", "duration_fallback": 16.0}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/english_style.json"
-          {"primary_color": "&H00FFFFFF&", "outline": 3, "shadow": 2, "margin_v": 400}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/hindi_style.json"
-          {"primary_color": "&H00FFFFFF&", "outline": 3, "shadow": 2, "margin_v": 570}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/intro.json"
-          {"duration": 2.8, "text": "SAWAJ STUDIO Presents", "animation": "fade"}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/outro.json"
-          {"duration": 2.4, "text": "JazakAllah Khair", "animation": "fade"}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/thumb_style_a.json"
-          {"bg_color": "#1a1a1a", "text_color": "#FFD700", "font_size": 60}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/templates/thumb_style_b.json"
-          {"bg_color": "#000000", "text_color": "#00FFFF", "font_size": 70}
-          EOF
-
-          # ---------------- PROVIDER: CLIENTS ----------------
-          echo '"""AI clients module."""' > "$BASE/bot/provider/clients/__init__.py"
-          cat << 'EOF' > "$BASE/bot/provider/clients/base.py"
-          def build_prompt(prompt: str, tone: str = "calm and peaceful") -> str:
-              return f"Write in a {tone} tone. Make it unique.\n\n{prompt}"
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/client_fallback.py"
-          def fallback_generate(prompt: str, max_tokens: int = 500):
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/anges.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("ANGES_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-              payload = {"model": "agnes-2.5-flash", "messages": [{"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9}
-              try:
-                  r = requests.post("https://apihub.agnes-ai.com/v1/chat/completions", headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      return r.json()["choices"][0]["message"]["content"].strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/cloudflare.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
-              api_token = os.getenv("CLOUDFLARE_API_TOKEN")
-              if not account_id or not api_token:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-              url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
-              headers = {"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"}
-              payload = {"messages": [{"role": "system", "content": "You are a helpful assistant."}, {"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9}
-              try:
-                  r = requests.post(url, headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200 and r.json().get("success"):
-                      return r.json().get("result", {}).get("response", "").strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/cohere.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("COHERE_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-              payload = {"model": "command-r-plus", "messages": [{"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9}
-              try:
-                  r = requests.post("https://api.cohere.com/v2/chat", headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      return r.json()["message"]["content"][0]["text"].strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/gemini.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical", "simple and easy to understand"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("GEMINI_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-              payload = {"contents": [{"parts": [{"text": enhanced}]}], "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.9, "topP": 0.95, "topK": 40}}
-              try:
-                  r = requests.post(url, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/groq.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("GROQ_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-              payload = {"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9}
-              try:
-                  r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      return r.json()["choices"][0]["message"]["content"].strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/huggingface.py"
-          import os
-
-          def generate(prompt, max_tokens=500):
-              return None if not os.getenv("HUGGINGFACE_API_KEY") else None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/nvidia.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("NVIDIA_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              url = "https://integrate.api.nvidia.com/v1/chat/completions"
-              headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-              payload = {"model": "nvidia/llama-3.1-nemotron-70b-instruct", "messages": [{"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9, "top_p": 1.0}
-              try:
-                  r = requests.post(url, headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      msg = r.json()["choices"][0]["message"]
-                      return (msg.get("content") or msg.get("reasoning_content") or "").strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/openrouter.py"
-          import os, random, requests
-          from bot.provider.clients.base import build_prompt
-
-          STYLES = ["emotional and heart-touching", "motivational and energetic", "calm and peaceful", "storytelling and engaging", "deep and philosophical"]
-
-          def generate(prompt, max_tokens=500):
-              api_key = os.getenv("OPENROUTER_API_KEY")
-              if not api_key:
-                  return None
-              enhanced = build_prompt(prompt, random.choice(STYLES))
-              headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "HTTP-Referer": "https://github.com/sawajstudio-system", "X-Title": "Sawaj Studio"}
-              payload = {"model": "openai/gpt-4o-mini", "messages": [{"role": "user", "content": enhanced}], "max_tokens": max_tokens, "temperature": 0.9}
-              try:
-                  r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=30)
-                  if r.status_code == 200:
-                      return r.json()["choices"][0]["message"]["content"].strip()
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/clients/pollinations.py"
-          def generate(prompt, max_tokens=500):
-              return None
-          EOF
-
-          # ---------------- PROVIDER: ENGINES (HAR BAR NAYA BACKGROUND VIDEO) ----------------
-          echo '"""Engines module."""' > "$BASE/bot/provider/engines/__init__.py"
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/coverr.py"
-          import os, random, requests
-
-          def fetch(query="nature", duration=60, output_path="temp/bg_video.mp4", orientation="portrait"):
-              api_key = os.getenv("COVERR_API_KEY")
-              if not api_key:
-                  return None
-              try:
-                  page = random.randint(1, 5)
-                  r = requests.get(
-                      f"https://api.coverr.co/videos?query={query}&page={page}&page_size=10",
-                      headers={"Authorization": f"Bearer {api_key}"},
-                      timeout=15,
-                  )
-                  if r.status_code == 200:
-                      hits = r.json().get("hits", [])
-                      random.shuffle(hits)
-                      for hit in hits:
-                          video_url = hit.get("urls", {}).get("mp4")
-                          if video_url:
-                              vid_data = requests.get(video_url, timeout=30).content
-                              if len(vid_data) > 10000:
-                                  os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                                  with open(output_path, "wb") as f:
-                                      f.write(vid_data)
-                                  return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/pexels_video.py"
-          import os, random, requests
-
-          def fetch(query="islamic mosque night", duration=60, output_path="temp/bg_video.mp4", orientation="portrait"):
-              api_key = os.getenv("PEXELS_API_KEY")
-              if not api_key:
-                  return None
-              try:
-                  page = random.randint(1, 6)
-                  r = requests.get(
-                      f"https://api.pexels.com/videos/search?query={query}&orientation={orientation}&page={page}&per_page=10",
-                      headers={"Authorization": api_key},
-                      timeout=15,
-                  )
-                  if r.status_code == 200:
-                      videos = r.json().get("videos", [])
-                      random.shuffle(videos)
-                      low, high = (1280, 1920) if orientation == "landscape" else (720, 1080)
-                      for vid in videos:
-                          vfiles = vid.get("video_files", [])
-                          if not vfiles:
-                              continue
-                          best = vfiles[0]
-                          for vf in vfiles:
-                              if low <= vf.get("width", 0) <= high:
-                                  best = vf
-                                  break
-                          vid_data = requests.get(best["link"], timeout=30).content
-                          if len(vid_data) > 10000:
-                              os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                              with open(output_path, "wb") as f:
-                                  f.write(vid_data)
-                              return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/pixabay_video.py"
-          import os, random, requests
-
-          def fetch(query="islamic mosque night", duration=60, output_path="temp/bg_video.mp4", orientation="portrait"):
-              api_key = os.getenv("PIXABAY_API_KEY")
-              if not api_key:
-                  return None
-              orient = "horizontal" if orientation == "landscape" else "vertical"
-              try:
-                  page = random.randint(1, 5)
-                  r = requests.get(
-                      f"https://pixabay.com/api/videos/?key={api_key}&q={query}&orientation={orient}&page={page}&per_page=10",
-                      timeout=15,
-                  )
-                  if r.status_code == 200:
-                      hits = r.json().get("hits", [])
-                      random.shuffle(hits)
-                      for hit in hits:
-                          videos_map = hit.get("videos", {})
-                          vurl = (videos_map.get("large") or videos_map.get("medium") or {}).get("url")
-                          if vurl:
-                              data = requests.get(vurl, timeout=30).content
-                              if len(data) > 10000:
-                                  os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                                  with open(output_path, "wb") as f:
-                                      f.write(data)
-                                  return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/gradient.py"
-          import os, random, subprocess
-
-          def fetch(duration=60, output_path="temp/bg_video.mp4", resolution="1080x1920"):
-              os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-              c0 = f"{random.randint(12, 65):02x}{random.randint(12, 65):02x}{random.randint(35, 95):02x}"
-              c1 = f"{random.randint(12, 65):02x}{random.randint(12, 65):02x}{random.randint(35, 95):02x}"
-              speed = round(random.uniform(0.004, 0.015), 4)
-              try:
-                  cmd = f'ffmpeg -y -f lavfi -i "gradients=s={resolution}:c0=0x{c0}:c1=0x{c1}:speed={speed}" -t {duration:.2f} -c:v libx264 -preset veryfast -crf 20 {output_path}'
-                  subprocess.run(cmd, shell=True, check=True, capture_output=True)
-                  return output_path
-              except Exception:
-                  return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/freesound.py"
-          import os, subprocess, requests
-
-          def fetch(query="soft ambient meditation islamic peaceful", duration=60, output_path="temp/music.mp3"):
-              api_key = os.getenv("FREESOUND_API_KEY")
-              if not api_key:
-                  return _generate_fallback(duration, output_path)
-              try:
-                  r = requests.get(
-                      "https://freesound.org/apiv2/search/text/",
-                      params={"query": query, "token": api_key, "fields": "id,name,previews", "filter": f"duration:[10 TO {max(30, int(duration))}]", "page_size": 10},
-                      timeout=15,
-                  )
-                  if r.status_code == 200:
-                      results = r.json().get("results", [])
-                      if results:
-                          previews = results[0].get("previews", {})
-                          audio_url = previews.get("preview-hq-mp3") or previews.get("preview-lq-mp3")
-                          if audio_url:
-                              audio_data = requests.get(audio_url, timeout=30).content
-                              os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                              raw_music = f"{output_path}.raw.mp3"
-                              with open(raw_music, "wb") as f:
-                                  f.write(audio_data)
-                              fade_out_start = max(duration - 3.0, 1.0)
-                              cmd = f'ffmpeg -y -stream_loop -1 -i "{raw_music}" -af "volume=0.20,afade=t=in:st=0:d=2,afade=t=out:st={fade_out_start:.2f}:d=3" -t {duration:.2f} -c:a libmp3lame -b:a 192k "{output_path}"'
-                              subprocess.run(cmd, shell=True, check=True, capture_output=True)
-                              if os.path.exists(raw_music):
-                                  os.remove(raw_music)
-                              return output_path
-              except Exception:
-                  pass
-              return _generate_fallback(duration, output_path)
-
-          def _generate_fallback(duration, output_path):
-              os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-              cmd = f'ffmpeg -y -f lavfi -i "sine=frequency=110:duration={duration:.2f}" -af "afade=t=in:st=0:d=2,afade=t=out:st={max(duration-3.0, 1.0):.2f}:d=3,volume=0.12" -c:a libmp3lame -b:a 192k "{output_path}"'
-              try:
-                  subprocess.run(cmd, shell=True, check=True, capture_output=True)
-                  return output_path
-              except Exception:
-                  return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/pixabay_music.py"
-          import os, subprocess, requests
-
-          def fetch(duration=60, output_path="temp/bg_music.mp3"):
-              api_key = os.getenv("PIXABAY_API_KEY")
-              if api_key:
-                  try:
-                      r = requests.get(f"https://pixabay.com/api/?key={api_key}&q=ambient+background&category=music", timeout=15)
-                      if r.status_code == 200:
-                          hits = r.json().get("hits", [])
-                          if hits and "audio" in hits[0] and _dl(hits[0]["audio"], duration, output_path):
-                              return output_path
-                  except Exception:
-                      pass
-              for u in [
-                  "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=soft-ambient-112191.mp3",
-                  "https://cdn.pixabay.com/download/audio/2022/03/24/audio_4f3b5c5e3d.mp3?filename=peaceful-background-112194.mp3",
-              ]:
-                  if _dl(u, duration, output_path):
-                      return output_path
-              return _sine(duration, output_path)
-
-          def _sine(duration, output_path):
-              try:
-                  os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                  fade_out = max(duration - 3.0, 1.0)
-                  cmd = f'ffmpeg -y -f lavfi -i "sine=frequency=110:duration={duration:.2f}" -af "afade=t=in:st=0:d=2,afade=t=out:st={fade_out:.2f}:d=3,volume=0.12" -c:a libmp3lame -b:a 192k "{output_path}"'
-                  subprocess.run(cmd, shell=True, check=True, capture_output=True)
-                  return output_path
-              except Exception:
-                  return None
-
-          def _dl(audio_url, duration, output_path):
-              try:
-                  data = requests.get(audio_url, timeout=30).content
-                  if len(data) < 10000:
-                      return False
-                  os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                  raw_p = f"{output_path}.pixabay.raw.mp3"
-                  with open(raw_p, "wb") as f:
-                      f.write(data)
-                  fade_out = max(duration - 3.0, 1.0)
-                  cmd = f'ffmpeg -y -stream_loop -1 -i "{raw_p}" -af "volume=0.20,afade=t=in:st=0:d=2,afade=t=out:st={fade_out:.2f}:d=3" -t {duration:.2f} -c:a libmp3lame -b:a 192k "{output_path}"'
-                  subprocess.run(cmd, shell=True, check=True, capture_output=True)
-                  if os.path.exists(raw_p):
-                      os.remove(raw_p)
-                  return True
-              except Exception:
-                  return False
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/engines/mymemory.py"
-          import re, requests
-          from bot.provider.fallback.all_ai_fallback import generate_text
-
-          def translate(text, target_lang="hi"):
-              if not text or len(text.strip()) < 2:
-                  return ""
-              def _one(chunk_text):
-                  try:
-                      r = requests.get("https://api.mymemory.translated.net/get", params={"q": chunk_text[:450], "langpair": f"en|{target_lang}"}, timeout=15)
-                      if r.status_code == 200:
-                          translated = r.json().get("responseData", {}).get("translatedText", "")
-                          upper = translated.upper()
-                          if translated and "MYMEMORY WARNING" not in upper and "QUERY LENGTH LIMIT" not in upper:
-                              return translated
-                  except Exception:
-                      pass
-                  return ""
-              chunks = [text] if len(text) <= 450 else []
-              if not chunks:
-                  sentences = re.split(r'(?<=[.!?])\s+', text)
-                  current = ""
-                  for s in sentences:
-                      if len(current) + len(s) + 1 > 450:
-                          if current:
-                              chunks.append(current)
-                          current = s
-                      else:
-                          current = (current + " " + s).strip() if current else s
-                  if current:
-                      chunks.append(current)
-              joined = " ".join(r for r in [_one(c) for c in chunks] if r).strip()
-              if joined:
-                  return joined
-              try:
-                  res = generate_text(f"Translate to {target_lang}. Only output translation:\n\n{text}", max_tokens=500)
-                  if res:
-                      return res.strip()
-              except Exception:
-                  pass
-              return ""
-          EOF
-
-          # ---------------- PROVIDER: ERROR GUARD, HADITH, TTS, THUMBNAILS, FALLBACK ----------------
-          cat << 'EOF' > "$BASE/bot/provider/error_guard/__init__.py"
-          from .guard import master_guard, run_with_fallbacks, send_telegram_alert, write_guard_log
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/error_guard/guard.py"
-          import functools, os, time, traceback, requests
-          from datetime import datetime, timezone
-          from pathlib import Path
-
-          LOG_FILE = Path(__file__).resolve().parents[2] / "video_worker" / "logs" / "master_error_guard.log"
-
-          def write_guard_log(entry: str):
-              try:
-                  LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-                  ts = datetime.now(timezone.utc).isoformat()
-                  with LOG_FILE.open("a", encoding="utf-8") as f:
-                      f.write(f"[{ts}] {entry}\n")
-              except Exception:
-                  pass
-
-          def send_telegram_alert(text: str) -> bool:
-              token = os.getenv("TELEGRAM_API_REPORT_TOKEN", "").strip()
-              chat_id = os.getenv("TELEGRAM_API_REPORT_CHAT_ID", "").strip()
-              if not token or not chat_id:
-                  return False
-              try:
-                  requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={"chat_id": chat_id, "text": text[:3900]}, timeout=10)
-                  return True
-              except Exception:
-                  return False
-
-          def run_with_fallbacks(step_name: str, actions: list, default=None, retries: int = 1, delay: float = 1.0):
-              last_error = None
-              for idx, action in enumerate(actions):
-                  for attempt in range(retries + 1):
-                      try:
-                          res = action()
-                          if res is not None and res != "" and res != []:
-                              return res
-                      except Exception as exc:
-                          last_error = exc
-                          write_guard_log(f"STEP={step_name} | CHAIN={idx} | RETRY={attempt} | ERR={exc}\n{traceback.format_exc()}")
-                          if attempt < retries:
-                              time.sleep(delay)
-              msg = f"Master Error Guard [{step_name}] failed: {last_error}"
-              write_guard_log(msg)
-              send_telegram_alert(msg)
-              return default
-
-          def master_guard(step_name: str = "guarded_step", fallback_value=None, retries: int = 1):
-              def decorator(func):
-                  @functools.wraps(func)
-                  def wrapper(*args, **kwargs):
-                      return run_with_fallbacks(step_name=step_name, actions=[lambda: func(*args, **kwargs)], default=fallback_value, retries=retries)
-                  return wrapper
-              return decorator
-          EOF
-
-          echo '"""Hadith module."""' > "$BASE/bot/provider/hadith/__init__.py"
-          cat << 'EOF' > "$BASE/bot/provider/hadith/hadith_fallback.py"
-          def fallback_hadith():
-              return {
-                  "collection": "Sahih al-Bukhari",
-                  "number": "1",
-                  "arabic": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
-                  "english": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
-                  "narrator": "Umar bin Al-Khattab",
-              }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/hadith/fawaz.py"
-          import random, requests
-          from bot.provider.hadith.hadith_fallback import fallback_hadith
-
-          BOOKS = [
-              ("bukhari", "Sahih al-Bukhari"),
-              ("muslim", "Sahih Muslim"),
-              ("abudawud", "Sunan Abi Dawud"),
-              ("tirmidhi", "Jami at-Tirmidhi"),
-              ("nasai", "Sunan an-Nasa'i"),
-              ("ibnmajah", "Sunan Ibn Majah"),
-          ]
-
-          def fetch(book=None, number=None):
-              cands = [(book, "Sahih Hadith")] if book else random.sample(BOOKS, k=min(3, len(BOOKS)))
-              for b_code, b_name in cands:
-                  try:
-                      num = number if number else random.randint(1, 200)
-                      r = requests.get(f"https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-{b_code}/{num}.json", timeout=12)
-                      if r.status_code == 200:
-                          data = r.json()
-                          eng = ""
-                          if isinstance(data, dict):
-                              if isinstance(data.get("hadiths"), list) and data["hadiths"]:
-                                  eng = str(data["hadiths"][0].get("text", "")).strip()
-                              elif "text" in data:
-                                  eng = str(data.get("text", "")).strip()
-                          if eng:
-                              return {"collection": b_name, "number": str(num), "arabic": "", "english": eng, "narrator": b_name}
-                  except Exception:
-                      continue
-              return fallback_hadith()
-          EOF
-
-          echo '"""TTS module."""' > "$BASE/bot/provider/tts/__init__.py"
-          cat << 'EOF' > "$BASE/bot/provider/tts/tts_base.py"
-          def clean_text(text: str) -> str:
-              return " ".join((text or "").split())
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/tts/tts_fallback.py"
-          def fallback_tts(text: str, output_path: str = "temp/voice.mp3"):
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/tts/edge_tts.py"
-          import os, requests
-          from bot.provider.tts.tts_base import clean_text
-
-          def _chunk_by_words(text, max_chars=150):
-              words = clean_text(text).split()
-              chunks, current = [], ""
-              for word in words:
-                  if len(current) + len(word) + 1 > max_chars:
-                      if current:
-                          chunks.append(current)
-                      current = word
-                  else:
-                      current = (current + " " + word).strip() if current else word
-              if current:
-                  chunks.append(current)
-              return chunks if chunks else [text]
-
-          def generate(text, output_path="temp/voice_edge.mp3"):
-              try:
-                  os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                  chunks = _chunk_by_words(text, max_chars=150)
-                  audio_data = b""
-                  headers = {"User-Agent": "Mozilla/5.0"}
-                  for chunk in chunks:
-                      r = requests.get(
-                          "https://translate.google.com/translate_tts",
-                          params={"ie": "UTF-8", "q": chunk, "tl": "hi", "client": "tw-ob"},
-                          headers=headers,
-                          timeout=15,
-                      )
-                      if r.status_code == 200:
-                          audio_data += r.content
-                  if len(audio_data) > 1000:
-                      with open(output_path, "wb") as f:
-                          f.write(audio_data)
-                      return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/tts/elevenlabs.py"
-          import os, requests
-          from bot.provider.tts.tts_base import clean_text
-
-          API_KEY_ENV = "ELEVENLABS_API_KEY"
-          VOICE_ID = "pNInz6obpgDQGcFmaJgB"
-          API_URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}"
-
-          def generate(text, output_path="temp/voice.mp3"):
-              api_key = os.getenv(API_KEY_ENV)
-              if not api_key:
-                  return None
-              headers = {"Accept": "audio/mpeg", "Content-Type": "application/json", "xi-api-key": api_key}
-              payload = {
-                  "text": clean_text(text),
-                  "model_id": "eleven_multilingual_v2",
-                  "voice_settings": {"stability": 0.50, "similarity_boost": 0.85, "style": 0.35, "use_speaker_boost": True, "speed": 0.80},
-              }
-              try:
-                  r = requests.post(API_URL, json=payload, headers=headers, timeout=60)
-                  if r.status_code == 200 and len(r.content) > 1000:
-                      os.makedirs(os.path.dirname(output_path) or "temp", exist_ok=True)
-                      with open(output_path, "wb") as f:
-                          f.write(r.content)
-                      return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          echo '"""Thumbnails module."""' > "$BASE/bot/provider/thumbnails/__init__.py"
-          cat << 'EOF' > "$BASE/bot/provider/thumbnails/thumb_fallback.py"
-          def fallback_thumb(title="Sawaj Studio"):
-              return {"title": title, "bg_color": "#1a1a1a", "text_color": "#FFD700"}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/thumbnails/intro_AI.py"
-          from bot.provider.fallback.all_ai_fallback import generate_text
-
-          def generate_intro():
-              try:
-                  text = generate_text("Write a very short 3 to 5 word intro phrase for an Islamic video. Only output the phrase, no quotes.", max_tokens=20)
-                  if text:
-                      return text.replace('"', '').replace("'", "").strip()
-              except Exception:
-                  pass
-              return "SAWAJ STUDIO Presents"
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/thumbnails/outro_AI.py"
-          from bot.provider.fallback.all_ai_fallback import generate_text
-
-          def generate_outro():
-              try:
-                  text = generate_text("Write a very short 2 to 4 word outro phrase for an Islamic video. Only output the phrase, no quotes.", max_tokens=20)
-                  if text:
-                      return text.replace('"', '').replace("'", "").strip()
-              except Exception:
-                  pass
-              return "JazakAllah Khair"
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/thumbnails/cta_AI.py"
-          from bot.provider.fallback.all_ai_fallback import generate_text
-
-          def generate_cta():
-              try:
-                  text = generate_text("Write a very short 3 to 5 word Call to Action for an Islamic video. Only output the phrase, no quotes.", max_tokens=20)
-                  if text:
-                      return text.replace('"', '').replace("'", "").strip()
-              except Exception:
-                  pass
-              return "Like • Subscribe • Comment • Follow"
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/thumbnails/cta_maker.py"
-          import os, random
-          from pathlib import Path
-          from PIL import Image, ImageDraw, ImageFont, ImageFilter
-
-          FONTS_DIR = str(Path(__file__).resolve().parents[2] / "Render_part-asset" / "fonts")
-
-          COLOR_SCHEMES = [
-              {
-                  "name": "neon_arcade",
-                  "card_fill": (8, 12, 24, 215),
-                  "card_border": (255, 215, 0, 240),
-                  "header_text": "#FFE885",
-                  "footer_text": "#FFFFFF",
-                  "buttons": [
-                      {"border": "#22C55E", "fill": (10, 35, 20, 220), "text": "#4ADE80"},
-                      {"border": "#EF4444", "fill": (40, 12, 16, 220), "text": "#F87171"},
-                      {"border": "#0EA5E9", "fill": (10, 28, 42, 220), "text": "#38BDF8"},
-                      {"border": "#EAB308", "fill": (38, 30, 8, 220), "text": "#FACC15"},
-                  ],
-              },
-              {
-                  "name": "royal_magenta",
-                  "card_fill": (20, 8, 28, 215),
-                  "card_border": (244, 114, 182, 240),
-                  "header_text": "#FBCFE8",
-                  "footer_text": "#FDE68A",
-                  "buttons": [
-                      {"border": "#F472B6", "fill": (45, 12, 34, 220), "text": "#F9A8D4"},
-                      {"border": "#A855F7", "fill": (30, 12, 52, 220), "text": "#C084FC"},
-                      {"border": "#2DD4BF", "fill": (10, 38, 36, 220), "text": "#5EEAD4"},
-                      {"border": "#FB923C", "fill": (45, 22, 10, 220), "text": "#FDBA74"},
-                  ],
-              },
-              {
-                  "name": "emerald_gold",
-                  "card_fill": (7, 24, 19, 220),
-                  "card_border": (250, 204, 21, 245),
-                  "header_text": "#FEF08A",
-                  "footer_text": "#A7F3D0",
-                  "buttons": [
-                      {"border": "#34D399", "fill": (8, 36, 28, 225), "text": "#6EE7B7"},
-                      {"border": "#FBBF24", "fill": (40, 30, 8, 225), "text": "#FCD34D"},
-                      {"border": "#60A5FA", "fill": (12, 26, 48, 225), "text": "#93C5FD"},
-                      {"border": "#F87171", "fill": (42, 14, 16, 225), "text": "#FCA5A5"},
-                  ],
-              },
-          ]
-
-          CTA_STYLES = ["rounded", "pill", "chamfer", "glow_card"]
-
-          def _find_font(names: list[str], size: int):
-              cands = [os.path.join(FONTS_DIR, n) for n in names] + [
-                  "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-                  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-              ]
-              for p in cands:
-                  if os.path.exists(p):
-                      try:
-                          return ImageFont.truetype(p, size=size)
-                      except Exception:
-                          pass
-              for p in Path("/usr/share/fonts").rglob("*Bold*.ttf"):
-                  try:
-                      return ImageFont.truetype(str(p), size=size)
-                  except Exception:
-                      pass
-              return ImageFont.load_default()
-
-          def _draw_styled_box(draw: ImageDraw.ImageDraw, coords, style: str, fill, outline, width: int):
-              x0, y0, x1, y1 = coords
-              h = max(10, y1 - y0)
-              if style == "pill":
-                  draw.rounded_rectangle([x0, y0, x1, y1], radius=h // 2, fill=fill, outline=outline, width=width)
-              elif style == "chamfer":
-                  cut = min(18, h // 3, max(8, (x1 - x0) // 16))
-                  pts = [
-                      (x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1 - cut),
-                      (x1 - cut, y1), (x0 + cut, y1), (x0, y1 - cut), (x0, y0 + cut),
-                  ]
-                  draw.polygon(pts, fill=fill, outline=outline)
-                  if width > 1:
-                      draw.line(pts + [pts[0]], fill=outline, width=width)
-              else:
-                  r = 16 if style in ("rounded", "glow_card") else 6
-                  draw.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=fill, outline=outline, width=width)
-
-          def generate_cta_image(output_path="temp/cta_image.png", width=1080, height=1920) -> dict:
-              scheme = random.choice(COLOR_SCHEMES)
-              style = random.choice(CTA_STYLES)
-              btn_order = ["LIKE", "SUBSCRIBE", "COMMENT", "FOLLOW"]
-              btn_schemes = random.sample(scheme["buttons"], k=len(scheme["buttons"]))
-
-              scale = width / 1080.0
-              title_font = _find_font(["NotoSans-Bold.ttf"], max(24, int(42 * scale)))
-              btn_font = _find_font(["NotoSans-Bold.ttf"], max(28, int(48 * scale)))
-              brand_font = _find_font(["NotoSans-Bold.ttf"], max(22, int(38 * scale)))
-
-              cx = width // 2
-              box_w = int(780 * scale)
-              box_h = int(530 * scale)
-              x0 = cx - box_w // 2
-              y0 = int(height * 0.24) if width > height else int(height * 0.56)
-              x1 = x0 + box_w
-              y1 = y0 + box_h
-
-              base = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-              if style == "glow_card":
-                  glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-                  ImageDraw.Draw(glow).rounded_rectangle(
-                      [x0, y0, x1, y1], radius=int(32 * scale),
-                      outline=scheme["card_border"], width=max(4, int(10 * scale)),
-                  )
-                  base = Image.alpha_composite(base, glow.filter(ImageFilter.GaussianBlur(radius=max(4, int(10 * scale)))))
-
-              draw = ImageDraw.Draw(base)
-              draw.rounded_rectangle(
-                  [x0, y0, x1, y1], radius=int(32 * scale),
-                  fill=scheme["card_fill"], outline=scheme["card_border"], width=max(2, int(4 * scale)),
-              )
-              draw.text(
-                  (cx, y0 + int(62 * scale)), "Like • Subscribe • Comment • Follow",
-                  font=title_font, fill=scheme["header_text"], anchor="mm",
-                  stroke_width=max(1, int(2 * scale)), stroke_fill=(0, 0, 0, 230),
-              )
-              for idx, label in enumerate(btn_order):
-                  b_conf = btn_schemes[idx % len(btn_schemes)]
-                  by0 = y0 + int(122 * scale) + idx * int(84 * scale)
-                  by1 = by0 + int(64 * scale)
-                  _draw_styled_box(
-                      draw, (x0 + int(85 * scale), by0, x1 - int(85 * scale), by1),
-                      style=style, fill=b_conf["fill"], outline=b_conf["border"], width=max(2, int(4 * scale)),
-                  )
-                  draw.text(
-                      (cx, (by0 + by1) // 2), label,
-                      font=btn_font, fill=b_conf["text"], anchor="mm",
-                      stroke_width=max(2, int(3 * scale)), stroke_fill=(0, 0, 0, 240),
-                  )
-              draw.text(
-                  (cx, y1 + int(46 * scale)), "Sawajstudio",
-                  font=brand_font, fill=scheme["footer_text"], anchor="mm",
-                  stroke_width=max(2, int(3 * scale)), stroke_fill=(0, 0, 0, 240),
-              )
-              out_p = Path(output_path)
-              out_p.parent.mkdir(parents=True, exist_ok=True)
-              base.save(out_p, "PNG")
-              return {"path": str(out_p), "scheme": scheme["name"], "style": style}
-          EOF
-
-          echo '"""Fallback module."""' > "$BASE/bot/provider/fallback/__init__.py"
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_ai_fallback.py"
-          from bot.provider.clients import gemini as gemini_AI
-          from bot.provider.clients import openrouter as openrouter_AI
-          from bot.provider.clients import groq as groq_AI
-          from bot.provider.clients import cohere as cohere_AI
-          from bot.provider.clients import nvidia as nvidia_AI
-          from bot.provider.clients import cloudflare as cloudflare_AI
-          from bot.provider.clients import anges as anges_AI
-
-          LAST_USED_AI = "None"
-          FAILED_AIS = []
-
-          def generate_text(prompt, max_tokens=500):
-              global LAST_USED_AI, FAILED_AIS
-              LAST_USED_AI = "None"
-              FAILED_AIS = []
-              for label, mod in [
-                  ("Gemini", gemini_AI),
-                  ("OpenRouter", openrouter_AI),
-                  ("Groq", groq_AI),
-                  ("Cohere", cohere_AI),
-                  ("NVIDIA", nvidia_AI),
-                  ("Cloudflare", cloudflare_AI),
-                  ("Anges AI", anges_AI),
-              ]:
-                  if mod:
-                      try:
-                          res = mod.generate(prompt, max_tokens)
-                          if res and res.strip():
-                              LAST_USED_AI = label
-                              return res.strip()
-                      except Exception:
-                          pass
-                      FAILED_AIS.append(label)
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_islamic_fallback.py"
-          from bot.provider.hadith.fawaz import fetch as fawaz
-
-          def fetch(book=None, number=None):
-              return fawaz(book=book, number=number)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_music_fallback.py"
-          from bot.provider.engines.freesound import fetch as freesound
-          from bot.provider.engines.pixabay_music import fetch as pixabay_music
-
-          def fetch(query="soft ambient meditation islamic peaceful", duration=60, output_path="temp/music.mp3"):
-              try:
-                  if freesound(query=query, duration=duration, output_path=output_path):
-                      return output_path
-              except Exception:
-                  pass
-              try:
-                  if pixabay_music(duration=duration, output_path=output_path):
-                      return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_translate_fallback.py"
-          from bot.provider.fallback.all_ai_fallback import generate_text
-          from bot.provider.engines.mymemory import translate as mymemory
-
-          def translate(text, target_lang="hi"):
-              try:
-                  res = generate_text(f"Translate to {target_lang}. Only output translation:\n\n{text}", 500)
-                  if res:
-                      return res
-              except Exception:
-                  pass
-              return mymemory(text, target_lang)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_upload_fallback.py"
-          import json, os, urllib.parse, urllib.request
-          from pathlib import Path
-
-          def upload_video_to_drive(file_path: str, mode: str) -> dict:
-              p = Path(file_path)
-              if not p.exists():
-                  return {"uploaded": False, "mode": mode, "error": f"File not found: {file_path}"}
-
-              client_id = (os.getenv("GDRIVE_CLIENT_ID") or "").strip()
-              client_secret = (os.getenv("GDRIVE_CLIENT_SECRET") or "").strip()
-              refresh_token = (os.getenv("GDRIVE_REFRESH_TOKEN") or "").strip()
-
-              folder_map = {
-                  "long": (os.getenv("GDRIVE_F_LONG_ID") or "").strip(),
-                  "short": (os.getenv("GDRIVE_F_SHORT_ID") or "").strip(),
-                  "story": (os.getenv("GDRIVE_F_STORY_ID") or "").strip(),
-              }
-              folder_id = folder_map.get(mode, "")
-
-              if not (client_id and client_secret and refresh_token):
-                  return {"uploaded": False, "mode": mode, "folder_id": folder_id or None, "error": "Missing GDRIVE OAuth credentials"}
-
-              try:
-                  token_data = urllib.parse.urlencode({
-                      "client_id": client_id,
-                      "client_secret": client_secret,
-                      "refresh_token": refresh_token,
-                      "grant_type": "refresh_token",
-                  }).encode("utf-8")
-
-                  token_req = urllib.request.Request(
-                      "https://oauth2.googleapis.com/token",
-                      data=token_data,
-                      headers={"Content-Type": "application/x-www-form-urlencoded"},
-                      method="POST",
-                  )
-                  with urllib.request.urlopen(token_req, timeout=30) as resp:
-                      access_token = json.loads(resp.read().decode("utf-8")).get("access_token")
-
-                  if not access_token:
-                      return {"uploaded": False, "mode": mode, "folder_id": folder_id or None, "error": "Failed to obtain access_token"}
-
-                  meta = {"name": p.name}
-                  if folder_id:
-                      meta["parents"] = [folder_id]
-
-                  boundary = "SawajDriveBoundary9a8b7c6d5e4f3a2b"
-                  file_bytes = p.read_bytes()
-
-                  body = (
-                      f"--{boundary}\r\n"
-                      f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
-                      f"{json.dumps(meta)}\r\n"
-                      f"--{boundary}\r\n"
-                      f"Content-Type: video/mp4\r\n\r\n"
-                  ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
-
-                  upload_req = urllib.request.Request(
-                      "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
-                      data=body,
-                      headers={
-                          "Authorization": f"Bearer {access_token}",
-                          "Content-Type": f"multipart/related; boundary={boundary}",
-                      },
-                      method="POST",
-                  )
-                  with urllib.request.urlopen(upload_req, timeout=240) as resp:
-                      result = json.loads(resp.read().decode("utf-8"))
-
-                  return {
-                      "uploaded": True,
-                      "mode": mode,
-                      "folder_id": folder_id or None,
-                      "file_id": result.get("id"),
-                      "name": result.get("name"),
-                      "link": result.get("webViewLink"),
-                  }
-              except Exception as exc:
-                  return {"uploaded": False, "mode": mode, "folder_id": folder_id or None, "error": str(exc)}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_video_fallback.py"
-          import random
-          from bot.provider.engines.pexels_video import fetch as pexels_video
-          from bot.provider.engines.pixabay_video import fetch as pixabay_video
-          from bot.provider.engines.coverr import fetch as coverr_video
-          from bot.provider.engines.gradient import fetch as gradient_video
-
-          BG_QUERIES = [
-              "islamic mosque night",
-              "mosque courtyard lanterns evening",
-              "calm starry night sky nature",
-              "peaceful clouds golden hour",
-              "islamic architecture dome night",
-              "serene water reflection twilight",
-          ]
-
-          def fetch(query=None, duration=20, output_path="temp/bg.mp4", orientation="portrait"):
-              res_str = "1920x1080" if orientation == "landscape" else "1080x1920"
-              chosen_query = query or random.choice(BG_QUERIES)
-              providers = [pexels_video, pixabay_video, coverr_video]
-              random.shuffle(providers)
-              for fn in providers:
-                  try:
-                      if fn(query=chosen_query, duration=duration, output_path=output_path, orientation=orientation):
-                          return output_path
-                  except Exception:
-                      pass
-              return gradient_video(duration=duration, output_path=output_path, resolution=res_str)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/provider/fallback/all_voice_fallback.py"
-          from bot.provider.tts.elevenlabs import generate as elevenlabs_tts
-          from bot.provider.tts.edge_tts import generate as edge_tts
-
-          def generate(text, output_path="temp/voice.mp3"):
-              try:
-                  if elevenlabs_tts(text, output_path):
-                      return output_path
-              except Exception:
-                  pass
-              try:
-                  if edge_tts(text, output_path):
-                      return output_path
-              except Exception:
-                  pass
-              return None
-          EOF
-
-          # ---------------- VIDEO WORKER ----------------
-          cat << 'EOF' > "$BASE/bot/video_worker/long.py"
-          from bot.video_worker.core.composer import compose_video
-
-          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
-              return compose_video(mode="long", width=1920, height=1080, fps=30, lang=lang, live_send=live_send)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/short.py"
-          from bot.video_worker.core.composer import compose_video
-
-          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
-              return compose_video(mode="short", width=1080, height=1920, fps=30, lang=lang, live_send=live_send)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/story.py"
-          from bot.video_worker.core.composer import compose_video
-
-          def run(lang: str = "trilingual", live_send: bool = True) -> dict:
-              return compose_video(mode="story", width=1080, height=1920, fps=30, lang=lang, live_send=live_send)
-          EOF
-
-          echo '"""Worker config."""' > "$BASE/bot/video_worker/config/__init__.py"
-          cat << 'EOF' > "$BASE/bot/video_worker/config/paths.py"
-          from pathlib import Path
-
-          WORKER_ROOT = Path(__file__).resolve().parents[1]
-          TEMP_DIR = WORKER_ROOT / "temp"
-          LOGS_DIR = WORKER_ROOT / "logs"
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/config/worker.json"
-          {
-            "worker_name": "sawaj_video_worker",
-            "max_retries": 1,
-            "default_fps": 24
-          }
-          EOF
-
-          echo '"""Effects helpers."""' > "$BASE/bot/video_worker/effects/__init__.py"
-          cat << 'EOF' > "$BASE/bot/video_worker/effects/effects_fallback.py"
-          def no_effect():
-              return {"name": "none"}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/effects/visual_fx.py"
-          def fx_spec(name: str = "vignette", intensity: float = 0.3):
-              return {"name": name, "intensity": intensity}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/effects/transitions.py"
-          import math, random, subprocess
+          cat << 'EOF' > "$BASE/screen_elements/cta_3_to_5sec/cta_maker_worker.py"
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont
+          from engine.paths import FONT_DIR
 
-          CURTAIN_STYLES = [
-              "diag_tl_br",
-              "diag_br_tl",
-              "left_right",
-              "up_down",
-              "center_in_out",
-              "outside_in",
-          ]
-
-          THEMES = [
-              {
-                  "bg_hex": "0x1b0612",
-                  "curtain_rgb": (138, 12, 36),
-                  "stripe_rgb": (178, 24, 54),
-                  "gold_rgb": (255, 215, 70),
-                  "title_col": "#FFE66D",
-                  "sub_col": "#FFFFFF",
-                  "tag_col": "#72EFDD",
-              },
-              {
-                  "bg_hex": "0x061826",
-                  "curtain_rgb": (14, 78, 118),
-                  "stripe_rgb": (24, 116, 172),
-                  "gold_rgb": (128, 255, 219),
-                  "title_col": "#80FFDB",
-                  "sub_col": "#FFF8E7",
-                  "tag_col": "#FFD166",
-              },
-              {
-                  "bg_hex": "0x1d1104",
-                  "curtain_rgb": (125, 72, 10),
-                  "stripe_rgb": (172, 106, 18),
-                  "gold_rgb": (255, 230, 109),
-                  "title_col": "#FFD166",
-                  "sub_col": "#FFFFFF",
-                  "tag_col": "#FF9F1C",
-              },
-              {
-                  "bg_hex": "0x120624",
-                  "curtain_rgb": (82, 24, 138),
-                  "stripe_rgb": (122, 40, 196),
-                  "gold_rgb": (255, 190, 11),
-                  "title_col": "#FFBE0B",
-                  "sub_col": "#FFFFFF",
-                  "tag_col": "#4CC9F0",
-              },
-              {
-                  "bg_hex": "0x062117",
-                  "curtain_rgb": (15, 105, 68),
-                  "stripe_rgb": (24, 152, 102),
-                  "gold_rgb": (255, 224, 102),
-                  "title_col": "#FFE066",
-                  "sub_col": "#FFFFFF",
-                  "tag_col": "#90E0EF",
-              },
-          ]
-
-          OUTRO_COPY = [
-              ("धन्यवाद", "फिर मिलेंगे नए अंदाज़ में", "SEE YOU SOON"),
-              ("बहुत-बहुत शुक्रिया", "जुड़े रहने के लिए धन्यवाद", "THANK YOU"),
-              ("सवाज स्टूडियो", "अगली पेशकश जल्द आएगी", "STAY TUNED"),
-              ("जज़ाकअल्लाह ख़ैर", "हमेशा साथ बने रहें", "SAWAJ STUDIO"),
-          ]
-
-          def transition_spec(name: str = "fade", duration: float = 0.5):
-              return {"name": name, "duration": duration}
-
-          def _find_bold_font(candidates: list[str], size: int) -> str:
-              search_dirs = [
-                  Path(__file__).resolve().parents[2] / "Render_part-asset" / "fonts",
-                  Path("/usr/share/fonts/truetype/noto"),
-                  Path("/usr/share/fonts/opentype/noto"),
-                  Path("/usr/share/fonts/truetype/dejavu"),
-              ]
-              for fname in candidates:
-                  for d in search_dirs:
-                      p = d / fname
-                      if p.exists():
-                          try:
-                              ImageFont.truetype(str(p), size=size)
-                              return str(p)
-                          except Exception:
-                              pass
-              for p in Path("/usr/share/fonts").rglob("*Bold*.ttf"):
-                  return str(p)
-              return "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-
-          def _esc(text: str) -> str:
-              return (
-                  str(text or "")
-                  .replace("\\", "\\\\")
-                  .replace(":", "\\:")
-                  .replace("'", "\\'")
-              )
-
-          def _alpha_expr(style_name: str, width: int, height: int, dur: float) -> str:
-              cx = width / 2.0
-              cy = height / 2.0
-              diag = math.hypot(cx, cy)
-              half = dur / 2.0
-              if style_name == "diag_tl_br":
-                  return f"if(gt(X+Y\\,{width+height}*(t/{dur}))\\,255\\,0)"
-              if style_name == "diag_br_tl":
-                  return f"if(gt(({width}-X)+Y\\,{width+height}*(t/{dur}))\\,255\\,0)"
-              if style_name == "left_right":
-                  return f"if(gt(abs(X-{cx})\\,{cx}*(t/{dur}))\\,255\\,0)"
-              if style_name == "up_down":
-                  return f"if(gt(abs(Y-{cy})\\,{cy}*(t/{dur}))\\,255\\,0)"
-              if style_name == "center_in_out":
-                  return (
-                      f"if(lt(t\\,{half})\\,"
-                      f"if(gt(hypot(X-{cx}\\,Y-{cy})\\,{diag}*(1-t/{half}))\\,255\\,0)\\,"
-                      f"if(gt(hypot(X-{cx}\\,Y-{cy})\\,{diag}*((t-{half})/{half}))\\,255\\,0))"
-                  )
-              return f"if(lt(hypot(X-{cx}\\,Y-{cy})\\,{diag}*(1-(t/{dur})))\\,255\\,0)"
-
-          def render_curtain_segment(
-              out_path: str | Path,
-              width: int,
-              height: int,
-              fps: int,
-              kind: str = "intro",
-              dur: float = 2.8,
-              style_name: str | None = None,
-              theme: dict | None = None,
-              meta: dict | None = None,
-          ) -> dict:
-              out_file = Path(out_path)
-              out_file.parent.mkdir(parents=True, exist_ok=True)
-
-              chosen_theme = theme or random.choice(THEMES)
-              chosen_style = style_name or random.choice(CURTAIN_STYLES)
-              info = meta or {}
-
-              if kind == "intro":
-                  studio = info.get("studio") or "SAWAJ STUDIO"
-                  hadith_title = info.get("hadith_name") or "हदीस शरीफ़"
-                  book_name = info.get("book_name") or "सहीह बुखारी"
-                  langs = info.get("languages") or "AR • HI • EN"
-                  l1 = f"{studio} • {langs}"
-                  l2 = f"हदीस: {hadith_title[:36]}"
-                  l3 = f"किताब: {book_name[:36]}"
-              else:
-                  h1, h2, en = random.choice(OUTRO_COPY)
-                  l1, l2, l3 = h1, h2, en
-
-              curtain_png = out_file.parent / f"curtain_{kind}_{width}x{height}.png"
-              img = Image.new("RGB", (width, height), chosen_theme["curtain_rgb"])
-              draw = ImageDraw.Draw(img)
-              step_x = max(28, int(width / 24))
-              for idx, x in enumerate(range(0, width, step_x)):
-                  col = chosen_theme["stripe_rgb"] if idx % 2 == 0 else chosen_theme["curtain_rgb"]
-                  draw.rectangle([x, 0, min(width, x + step_x - 3), height], fill=col)
-              draw.rectangle(
-                  [0, 0, width - 1, height - 1],
-                  outline=chosen_theme["gold_rgb"],
-                  width=max(4, int(min(width, height) * 0.006)),
-              )
-              img.save(curtain_png, "PNG")
-
-              base_scale = min(width, height) / 1080.0
-              s_big = max(42, int(74 * base_scale))
-              s_mid = max(34, int(56 * base_scale))
-              s_sml = max(26, int(44 * base_scale))
-
-              font_hi = _find_bold_font(["NotoSansDevanagari-Bold.ttf", "NotoSans-Bold.ttf"], s_big)
-              font_en = _find_bold_font(["NotoSans-Bold.ttf", "DejaVuSans-Bold.ttf"], s_sml)
-
-              expr = _alpha_expr(chosen_style, width, height, dur)
-              fc = (
-                  f"[0:v]fps={fps},format=rgba[bg];"
-                  f"[1:v]fps={fps},format=yuva420p,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='{expr}'[cur];"
-                  f"[bg][cur]overlay=0:0"
-                  f",drawtext=fontfile='{font_hi}':text='{_esc(l1)}':fontcolor={chosen_theme['title_col']}:fontsize={s_big}:borderw=5:bordercolor=black@0.95:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=(w-text_w)/2:y=(h-text_h)/2-{int(135*base_scale)}"
-                  f",drawtext=fontfile='{font_hi}':text='{_esc(l2)}':fontcolor={chosen_theme['sub_col']}:fontsize={s_mid}:borderw=4:bordercolor=black@0.95:shadowcolor=black@0.9:shadowx=3:shadowy=3:x=(w-text_w)/2:y=(h-text_h)/2-{int(10*base_scale)}"
-                  f",drawtext=fontfile='{font_en}':text='{_esc(l3)}':fontcolor={chosen_theme['tag_col']}:fontsize={s_sml}:borderw=4:bordercolor=black@0.95:shadowcolor=black@0.9:shadowx=3:shadowy=3:x=(w-text_w)/2:y=(h-text_h)/2+{int(110*base_scale)}"
-                  f",fade=t=in:st=0:d=0.25,fade=t=out:st={max(0.1, dur-0.3)}:d=0.3,format=yuv420p[vout];"
-                  f"[2:a]atrim=0:{dur},asetpts=PTS-STARTPTS[aout]"
-              )
-
-              cmd = [
-                  "ffmpeg", "-y",
-                  "-f", "lavfi", "-i", f"color=c={chosen_theme['bg_hex']}:s={width}x{height}:r={fps}:d={dur}",
-                  "-loop", "1", "-t", str(dur), "-i", str(curtain_png),
-                  "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-                  "-filter_complex", fc,
-                  "-map", "[vout]",
-                  "-map", "[aout]",
-                  "-t", str(dur),
-                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
-                  "-c:a", "aac", "-b:a", "192k",
-                  str(out_file),
-              ]
-              proc = subprocess.run(cmd, capture_output=True, text=True)
-              ok = proc.returncode == 0 and out_file.exists()
-              return {
-                  "ok": ok,
-                  "path": str(out_file) if ok else None,
-                  "style": chosen_style,
-                  "bg": chosen_theme["bg_hex"],
-                  "title_color": chosen_theme["title_col"],
-              }
-          EOF
-
-          echo '"""Worker core."""' > "$BASE/bot/video_worker/core/__init__.py"
-          cat << 'EOF' > "$BASE/bot/video_worker/core/core_fallback.py"
-          def fallback_job(mode: str = "story"):
-              return {"mode": mode, "status": "fallback_ready"}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/core/job_runner.py"
-          def run_job(job_id: str, payload: dict):
-              return {"job_id": job_id, "status": "completed", "payload": payload}
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/core/pipeline.py"
-          from pathlib import Path
-
-          def run_pipeline(mode: str, cfg, lang: str = "trilingual"):
-              worker_root = Path(__file__).resolve().parents[1]
-              temp_dir = worker_root / "temp"
-              logs_dir = worker_root / "logs"
-              temp_dir.mkdir(parents=True, exist_ok=True)
-              logs_dir.mkdir(parents=True, exist_ok=True)
-              return {
-                  "mode": mode,
-                  "lang": lang,
-                  "resolution": f"{cfg.WIDTH}x{cfg.HEIGHT}",
-                  "fps": cfg.FPS,
-                  "temp_dir": str(temp_dir),
-                  "logs_dir": str(logs_dir),
-              }
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/core/live_reporter.py"
-          import json, os, time, urllib.request
-          from datetime import datetime
-
-          class LiveTelegramTracker:
-              def __init__(self, mode: str, enabled: bool = True):
-                  self.mode = mode
-                  self.enabled = enabled
-                  self.token = (os.getenv("TELEGRAM_API_REPORT_TOKEN") or "").strip()
-                  self.chat_id = (os.getenv("TELEGRAM_API_REPORT_CHAT_ID") or "").strip()
-                  self.message_id = None
-                  self.states: dict[str, str] = {}
-                  self.last_edit_ts = 0.0
-                  self.started_at = datetime.now().strftime("%H:%M:%S")
-                  self.items = [
-                      "video/",
-                      "  main.py",
-                      f"  {mode}/config.py",
-                      f"  {mode}/render.py",
-                      "  bot/video_worker/core/pipeline.py",
-                      "  bot/provider/hadith/fawaz.py",
-                      "  bot/provider/fallback/all_translate_fallback.py",
-                      "  bot/provider/fallback/all_voice_fallback.py",
-                      "  bot/provider/fallback/all_music_fallback.py",
-                      "  bot/provider/fallback/all_video_fallback.py",
-                      "  bot/provider/thumbnails/cta_maker.py",
-                      "  bot/video_worker/effects/transitions.py",
-                      "  bot/video_worker/core/composer.py",
-                      "  bot/video_worker/temp/output.mp4",
-                  ]
-                  for item in self.items:
-                      self.states[item] = "⏳"
-
-              def _api_call(self, method: str, payload: dict) -> dict | None:
-                  if not (self.enabled and self.token and self.chat_id):
-                      return None
-                  try:
-                      url = f"https://api.telegram.org/bot{self.token}/{method}"
-                      data = json.dumps(payload).encode("utf-8")
-                      req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
-                      with urllib.request.urlopen(req, timeout=20) as resp:
-                          return json.loads(resp.read().decode("utf-8"))
-                  except Exception:
-                      return None
-
-              def _format_text(self, current_label: str, detail: str = "") -> str:
-                  lines = [f"Sawaj Studio Live ({self.mode.upper()}) | Start: {self.started_at}", f"Now: {current_label}"]
-                  if detail:
-                      lines.append(f"Info: {detail[:180]}")
-                  lines.append("")
-                  for item in self.items:
-                      lines.append(f"{item} {self.states.get(item, '⏳')}")
-                  text = "\n".join(lines)
-                  return text[:3945] + "..." if len(text) > 3950 else text
-
-              def start(self):
-                  txt = self._format_text("Starting pipeline...")
-                  res = self._api_call("sendMessage", {"chat_id": self.chat_id, "text": txt})
-                  if res and res.get("ok") and res.get("result"):
-                      self.message_id = res["result"].get("message_id")
-                      self.last_edit_ts = time.monotonic()
-
-              def update(self, key_substr: str, ok: bool, detail: str = "", force: bool = False):
-                  icon = "🟢" if ok else "🔴"
-                  matched = None
-                  for item in self.items:
-                      if key_substr in item:
-                          self.states[item] = icon
-                          matched = item
-                          break
-                  label = f"{(matched or key_substr).strip()} {icon}"
-                  if not (self.enabled and self.token and self.chat_id):
-                      return
-                  now = time.monotonic()
-                  if not force and (now - self.last_edit_ts) < 1.2:
-                      return
-                  txt = self._format_text(label, detail=detail)
-                  if self.message_id:
-                      edit_res = self._api_call("editMessageText", {"chat_id": self.chat_id, "message_id": self.message_id, "text": txt})
-                      if edit_res and edit_res.get("ok"):
-                          self.last_edit_ts = now
-                          return
-                  send_res = self._api_call("sendMessage", {"chat_id": self.chat_id, "text": txt})
-                  if send_res and send_res.get("ok") and send_res.get("result"):
-                      self.message_id = send_res["result"].get("message_id")
-                      self.last_edit_ts = now
-
-              def finish(self, ok: bool, summary: str = ""):
-                  status_txt = "🟢 Completed" if ok else "🔴 Failed"
-                  self.update("video/", ok, detail=f"{status_txt} {summary}".strip(), force=True)
-          EOF
-
-          cat << 'EOF' > "$BASE/bot/video_worker/core/composer.py"
-          import math, random, re, subprocess
-          from pathlib import Path
-          from PIL import Image, ImageDraw, ImageFont
-
-          from bot.provider.fallback.all_islamic_fallback import fetch as fetch_hadith
-          from bot.provider.fallback.all_translate_fallback import translate as translate_text
-          from bot.provider.fallback.all_voice_fallback import generate as generate_voice
-          from bot.provider.fallback.all_music_fallback import fetch as fetch_music
-          from bot.provider.fallback.all_video_fallback import fetch as fetch_video
-          from bot.provider.fallback.all_upload_fallback import upload_video_to_drive
-          from bot.video_worker.core.live_reporter import LiveTelegramTracker
-          from bot.provider.thumbnails.cta_maker import generate_cta_image
-          from bot.video_worker.effects.transitions import CURTAIN_STYLES, THEMES, render_curtain_segment
-
-          WORKER_ROOT = Path(__file__).resolve().parents[1]
-          TEMP_DIR = WORKER_ROOT / "temp"
-          FONTS_DIR = WORKER_ROOT.parent / "Render_part-asset" / "fonts"
-
-          MODE_DURATION_RANGES = {
-              "story": (50.0, 55.0),
-              "short": (60.0, 90.0),
-              "long": (180.0, 600.0),
-          }
-
-          CHUNK_PALETTES = [
-              {"ar": "#FFD166", "hi": "#4CC9F0", "en": "#FF9F1C", "dot_ar": (255, 209, 102, 255), "dot_hi": (76, 201, 240, 255), "dot_en": (255, 159, 28, 255)},
-              {"ar": "#80ED99", "hi": "#F72585", "en": "#FFD166", "dot_ar": (128, 237, 153, 255), "dot_hi": (247, 37, 133, 255), "dot_en": (255, 209, 102, 255)},
-              {"ar": "#48CAE4", "hi": "#FFB703", "en": "#A8DADC", "dot_ar": (72, 202, 228, 255), "dot_hi": (255, 183, 3, 255), "dot_en": (168, 218, 220, 255)},
-              {"ar": "#F4A261", "hi": "#90E0EF", "en": "#F9C74F", "dot_ar": (244, 162, 97, 255), "dot_hi": (144, 224, 239, 255), "dot_en": (249, 199, 79, 255)},
-          ]
-
-          def _clean_text(text: str) -> str:
-              cleaned = re.sub(r"[*_`#\"'“”‘’:/\\|<>~\[\]{}()]+", " ", text or "")
-              cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,،؛!?-")
-              return cleaned
-
-          def _extract_hadith_meta(hadith: dict, en_text: str) -> dict:
-              book_name = _clean_text(str(hadith.get("book") or hadith.get("source") or hadith.get("collection") or "Sahih al-Bukhari"))
-              hadith_name = _clean_text(str(hadith.get("title") or hadith.get("chapter") or hadith.get("name") or ""))
-              if not hadith_name:
-                  words = en_text.split()
-                  hadith_name = " ".join(words[:5]) if words else "Hadith Sharif"
-              return {"studio": "SAWAJ STUDIO", "hadith_name": hadith_name, "book_name": book_name, "languages": "AR • HI • EN"}
-
-          def _two_word_chunks(text: str, words_per_chunk: int = 2) -> list[str]:
-              words = _clean_text(text).split()
-              if not words:
-                  return []
-              return [" ".join(words[i : i + words_per_chunk]).strip() for i in range(0, len(words), words_per_chunk) if " ".join(words[i : i + words_per_chunk]).strip()]
-
-          def _align_trilingual_chunks(hi_chunks: list[str], ar_text: str, en_text: str) -> list[tuple[str, str, str]]:
-              ar_chunks = _two_word_chunks(ar_text, words_per_chunk=2)
-              en_chunks = _two_word_chunks(en_text, words_per_chunk=2)
-              total = max(len(hi_chunks), 1)
-              aligned = []
-              for idx in range(total):
-                  hi_w = hi_chunks[idx] if idx < len(hi_chunks) else (hi_chunks[-1] if hi_chunks else "")
-                  ar_w = ar_chunks[min(len(ar_chunks) - 1, int(idx * len(ar_chunks) / total))] if ar_chunks else ""
-                  en_w = en_chunks[min(len(en_chunks) - 1, int(idx * len(en_chunks) / total))] if en_chunks else ""
-                  aligned.append((ar_w, hi_w, en_w))
-              return aligned
-
-          def _load_font(candidates: list[str], size: int):
-              search_dirs = [str(FONTS_DIR), "/usr/share/fonts/truetype/noto", "/usr/share/fonts/opentype/noto", "/usr/share/fonts/truetype/dejavu"]
-              for fname in candidates:
-                  for d in search_dirs:
-                      p = Path(d) / fname
-                      if p.exists():
-                          try:
-                              return ImageFont.truetype(str(p), size=size)
-                          except Exception:
-                              pass
-              for p in Path("/usr/share/fonts").rglob("*.ttf"):
-                  try:
-                      return ImageFont.truetype(str(p), size=size)
-                  except Exception:
-                      pass
-              return ImageFont.load_default()
-
-          def _get_audio_duration(audio_path: str | None, fallback_sec: float) -> float:
-              if not audio_path or not Path(audio_path).exists():
-                  return fallback_sec
-              try:
-                  cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audio_path]
-                  out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip()
-                  val = float(out)
-                  if math.isfinite(val) and val > 1.0:
-                      return val
-              except Exception:
-                  pass
-              return fallback_sec
-
-          def _target_duration_for_mode(mode: str, voice_dur: float, cta_dur: float) -> float:
-              min_d, max_d = MODE_DURATION_RANGES.get(mode, (50.0, 55.0))
-              target = round(random.uniform(min_d, max_d), 2)
-              needed = round(voice_dur + cta_dur + 0.5, 2)
-              if needed > target:
-                  return min(max_d, max(target, needed))
-              return target
-
-          def _render_chunk_overlay(out_png: Path, width: int, height: int, ar_two_words: str, hi_two_words: str, en_two_words: str, palette: dict):
+          def create_cta_png(out_path: str, width: int = 1080, height: int = 1920):
               img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
               draw = ImageDraw.Draw(img)
               scale = width / 1080.0
-              pad_x = int(115 * scale)
-              dot_r = int(18 * scale)
+              font_path = FONT_DIR / "Montserrat-Bold.ttf"
+              font = ImageFont.truetype(str(font_path), int(44 * scale)) if font_path.exists() else ImageFont.load_default()
+              cx = width // 2
+              y0 = int(height * 0.25) if width > height else int(height * 0.56)
+              box_w, box_h = int(760 * scale), int(500 * scale)
+              draw.rounded_rectangle([cx - box_w // 2, y0, cx + box_w // 2, y0 + box_h], radius=30, fill=(10, 24, 20, 225), outline=(255, 215, 0, 255), width=4)
+              draw.text((cx, y0 + int(60 * scale)), "Like • Subscribe • Comment • Follow", font=font, fill="#FFE885", anchor="mm")
+              for i, (lbl, col) in enumerate([("LIKE", "#4ADE80"), ("SUBSCRIBE", "#F87171"), ("COMMENT", "#38BDF8"), ("FOLLOW", "#FACC15")]):
+                  by0 = y0 + int(120 * scale) + i * int(82 * scale)
+                  draw.rounded_rectangle([cx - int(260 * scale), by0, cx + int(260 * scale), by0 + int(60 * scale)], radius=14, fill=(15, 20, 25, 210), outline=col, width=3)
+                  draw.text((cx, by0 + int(30 * scale)), lbl, font=font, fill=col, anchor="mm")
+              Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+              img.save(out_path, "PNG")
+              return out_path
+          EOF
 
-              ar_font = _load_font(["NotoNaskhArabic-Bold.ttf", "NotoSansArabic-Bold.ttf", "Amiri-Regular.ttf"], int(54 * scale))
-              hi_font = _load_font(["NotoSansDevanagari-Bold.ttf", "YatraOne.ttf"], int(48 * scale))
-              en_font = _load_font(["NotoSans-Bold.ttf", "PlayfairDisplay.ttf"], int(44 * scale))
+          cat << 'EOF' > "$BASE/screen_elements/video_main/ass_builder_worker.py"
+          def build_ass_header(width: int, height: int) -> str:
+              return f"[Script Info]\nPlayResX: {width}\nPlayResY: {height}\n"
+          EOF
 
+          cat << 'EOF' > "$BASE/screen_elements/video_main/subtitle_worker.py"
+          import re
+          def split_two_words(text: str) -> list[str]:
+              clean = re.sub(r"[*_`#\"'“”‘’:/\\|<>~\[\]{}()]+", " ", text or "")
+              words = re.sub(r"\s+", " ", clean).strip().split()
+              return [" ".join(words[i:i+2]) for i in range(0, len(words), 2)]
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/video_main/caption_worker.py"
+          from screen_elements.video_main.subtitle_worker import split_two_words
+
+          def align_three_languages(ar_text: str, hi_text: str, en_text: str) -> list[tuple[str, str, str]]:
+              hi_c = split_two_words(hi_text) or ["हदीस शरीफ़"]
+              ar_c = split_two_words(ar_text) or ["إنما الأعمال"]
+              en_c = split_two_words(en_text) or ["Hadith Sharif"]
+              total = len(hi_c)
+              out = []
+              for i in range(total):
+                  a = ar_c[min(len(ar_c) - 1, int(i * len(ar_c) / total))]
+                  e = en_c[min(len(en_c) - 1, int(i * len(en_c) / total))]
+                  out.append((a, hi_c[i], e))
+              return out
+          EOF
+
+          cat << 'EOF' > "$BASE/screen_elements/video_main/composer_image_worker.py"
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          from engine.paths import FONT_DIR
+          from screen_elements.3_language.arabic_colors import ARABIC_COLORS
+          from screen_elements.3_language.hindi_colors import HINDI_COLORS
+          from screen_elements.3_language.english_colors import ENGLISH_COLORS
+
+          def _font(name: str, size: int):
+              p = FONT_DIR / name
+              return ImageFont.truetype(str(p), size) if p.exists() else ImageFont.load_default()
+
+          def render_trilingual_frame(out_png: Path, width: int, height: int, ar_w: str, hi_w: str, en_w: str, idx: int):
+              img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+              draw = ImageDraw.Draw(img)
+              scale = width / 1080.0
+              pad_x = int(110 * scale)
               start_y = int(height * 0.54) if height > width else int(height * 0.34)
-              row_gap = int(118 * scale)
+              gap = int(115 * scale)
 
               rows = [
-                  (ar_two_words, palette["ar"], palette["dot_ar"], ar_font),
-                  (hi_two_words, palette["hi"], palette["dot_hi"], hi_font),
-                  (en_two_words, palette["en"], palette["dot_en"], en_font),
+                  (ar_w, ARABIC_COLORS[idx % len(ARABIC_COLORS)], _font("NotoNaskhArabic-Bold.ttf", int(54 * scale))),
+                  (hi_w, HINDI_COLORS[idx % len(HINDI_COLORS)], _font("NotoSansDevanagari-Bold.ttf", int(48 * scale))),
+                  (en_w, ENGLISH_COLORS[idx % len(ENGLISH_COLORS)], _font("Inter-Bold.ttf", int(44 * scale))),
               ]
-
-              for idx, (phrase, txt_color, dot_rgba, fnt) in enumerate(rows):
-                  if not phrase:
-                      continue
-                  y_center = start_y + idx * row_gap
-                  dot_cx = pad_x + dot_r
-                  draw.ellipse([dot_cx - dot_r, y_center - dot_r, dot_cx + dot_r, y_center + dot_r], fill=dot_rgba, outline=(0, 0, 0, 220), width=2)
-                  draw.text((dot_cx + dot_r + int(26 * scale), y_center), phrase, font=fnt, fill=txt_color, anchor="lm", stroke_width=3, stroke_fill=(0, 0, 0, 240))
+              for r_i, (txt, col, fnt) in enumerate(rows):
+                  if not txt: continue
+                  yc = start_y + r_i * gap
+                  draw.ellipse([pad_x, yc - 14, pad_x + 28, yc + 14], fill=col)
+                  draw.text((pad_x + 48, yc), txt, font=fnt, fill=col, anchor="lm", stroke_width=3, stroke_fill=(0, 0, 0, 240))
 
               out_png.parent.mkdir(parents=True, exist_ok=True)
               img.save(out_png, "PNG")
-
-          def _prepend_and_append_intro_outro(main_video_path: str, out_final_path: str, width: int, height: int, fps: int, intro_meta: dict | None = None) -> tuple[bool, dict]:
-              base_p = Path(main_video_path)
-              if not base_p.exists():
-                  return False, {"intro": None, "outro": None}
-
-              theme_intro = random.choice(THEMES)
-              style_intro = random.choice(CURTAIN_STYLES)
-              outro_styles = [s for s in CURTAIN_STYLES if s != style_intro] or CURTAIN_STYLES
-              style_outro = random.choice(outro_styles)
-              theme_outro = random.choice([t for t in THEMES if t["bg_hex"] != theme_intro["bg_hex"]] or THEMES)
-
-              intro_p = base_p.parent / f"{base_p.stem}_seg_intro.mp4"
-              outro_p = base_p.parent / f"{base_p.stem}_seg_outro.mp4"
-
-              r_intro = render_curtain_segment(intro_p, width, height, fps, kind="intro", dur=2.8, style_name=style_intro, theme=theme_intro, meta=intro_meta)
-              r_outro = render_curtain_segment(outro_p, width, height, fps, kind="outro", dur=2.4, style_name=style_outro, theme=theme_outro)
-
-              if not (r_intro.get("ok") and r_outro.get("ok")):
-                  return False, {"intro": r_intro, "outro": r_outro}
-
-              cmd = [
-                  "ffmpeg", "-y",
-                  "-i", str(intro_p),
-                  "-i", str(base_p),
-                  "-i", str(outro_p),
-                  "-filter_complex",
-                  f"[0:v]fps={fps},format=yuv420p[v0];[0:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[a0];"
-                  f"[1:v]fps={fps},format=yuv420p[v1];[1:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[a1];"
-                  f"[2:v]fps={fps},format=yuv420p[v2];[2:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[a2];"
-                  f"[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[vout][aout]",
-                  "-map", "[vout]", "-map", "[aout]",
-                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
-                  "-c:a", "aac", "-b:a", "192k",
-                  str(out_final_path),
-              ]
-              proc = subprocess.run(cmd, capture_output=True, text=True)
-              ok = proc.returncode == 0 and Path(out_final_path).exists()
-              return ok, {"intro": r_intro, "outro": r_outro, "rc": proc.returncode}
-
-          def compose_video(mode: str, width: int, height: int, fps: int, lang: str = "trilingual", live_send: bool = True):
-              TEMP_DIR.mkdir(parents=True, exist_ok=True)
-              tracker = LiveTelegramTracker(mode=mode, enabled=live_send)
-              tracker.start()
-              tracker.update("video/", True, "Video root active")
-              tracker.update("main.py", True, f"Mode={mode}")
-              tracker.update(f"{mode}/config.py", True, f"{width}x{height}@{fps}")
-              tracker.update(f"{mode}/render.py", True, "Render runner ready")
-              tracker.update("core/pipeline.py", True, "Pipeline initialized")
-
-              hadith = fetch_hadith()
-              en_text = _clean_text(hadith.get("english") or "The reward of deeds depends upon the intentions.")
-              intro_meta = _extract_hadith_meta(hadith, en_text)
-              tracker.update("hadith/fawaz.py", bool(en_text), f"{intro_meta['book_name']} | {intro_meta['hadith_name'][:40]}")
-
-              ar_text = _clean_text(hadith.get("arabic") or "")
-              if not ar_text:
-                  ar_text = _clean_text(translate_text(en_text, target_lang="ar") or "إنما الأعمال بالنيات")
-              hi_text = _clean_text(translate_text(en_text, target_lang="hi") or "इस्लामी मार्गदर्शन और हदीस शरीफ़")
-              tracker.update("all_translate_fallback.py", bool(ar_text and hi_text), "AR/HI/EN aligned")
-
-              hi_chunks = _two_word_chunks(hi_text, words_per_chunk=2)
-              if not hi_chunks:
-                  hi_chunks = ["हदीस", "शरीफ़"]
-              aligned = _align_trilingual_chunks(hi_chunks, ar_text, en_text)
-              hindi_speech = "। ".join(c[1] for c in aligned if c[1]).strip() or hi_text
-
-              voice_path = str(TEMP_DIR / f"{mode}_trilingual_voice.mp3")
-              music_path = str(TEMP_DIR / f"{mode}_trilingual_music.mp3")
-              bg_path = str(TEMP_DIR / f"{mode}_trilingual_bg.mp4")
-              raw_main_path = str(TEMP_DIR / f"{mode}_main_raw.mp4")
-              out_path = str(TEMP_DIR / f"{mode}_trilingual_output.mp4")
-
-              min_d, max_d = MODE_DURATION_RANGES.get(mode, (50.0, 55.0))
-              orientation = "landscape" if width > height else "portrait"
-
-              voice_file = generate_voice(hindi_speech, output_path=voice_path)
-              tracker.update("all_voice_fallback.py", bool(voice_file and Path(voice_file).exists()), "Hindi TTS generated")
-
-              voice_dur = _get_audio_duration(voice_file, fallback_sec=min_d)
-              cta_dur = 3.0
-              duration = _target_duration_for_mode(mode, voice_dur=voice_dur, cta_dur=cta_dur)
-
-              music_file = fetch_music(duration=duration, output_path=music_path)
-              tracker.update("all_music_fallback.py", bool(music_file), f"Dur={duration}s ({min_d}-{max_d}s)")
-
-              bg_file = fetch_video(query=None, duration=duration, output_path=bg_path, orientation=orientation)
-              tracker.update("all_video_fallback.py", bool(bg_file and Path(bg_file).exists()), orientation)
-
-              speech_window = max(2.0, duration - cta_dur - 0.5)
-              step = speech_window / len(aligned)
-
-              timed_overlays = []
-              for idx, (ar_w, hi_w, en_w) in enumerate(aligned):
-                  p = TEMP_DIR / f"{mode}_2w_chunk_{idx:02d}.png"
-                  palette = CHUNK_PALETTES[idx % len(CHUNK_PALETTES)]
-                  _render_chunk_overlay(p, width, height, ar_w, hi_w, en_w, palette)
-                  t0 = round(idx * step, 3)
-                  t1 = round((idx + 1) * step, 3)
-                  timed_overlays.append((str(p), t0, t1))
-
-              cta_png = TEMP_DIR / f"{mode}_cta_end.png"
-              generate_cta_image(str(cta_png), width=width, height=height)
-              tracker.update("thumbnails/cta_maker.py", cta_png.exists(), "CTA generated")
-              cta_start = round(max(0.0, duration - cta_dur), 3)
-              timed_overlays.append((str(cta_png), cta_start, round(duration, 3)))
-
-              preview_png = TEMP_DIR / f"{mode}_trilingual_overlay.png"
-              if timed_overlays:
-                  Path(preview_png).write_bytes(Path(timed_overlays[0][0]).read_bytes())
-
-              cmd = ["ffmpeg", "-y"]
-              if bg_file and Path(bg_file).exists():
-                  cmd.extend(["-stream_loop", "-1", "-i", str(bg_file)])
-              else:
-                  cmd.extend(["-f", "lavfi", "-i", f"color=c=0x101820:s={width}x{height}:r={fps}:d={duration}"])
-
-              ov_start_idx = 1
-              for p_str, _, _ in timed_overlays:
-                  cmd.extend(["-loop", "1", "-t", str(duration), "-i", p_str])
-
-              has_voice = bool(voice_file and Path(voice_file).exists())
-              has_music = bool(music_file and Path(music_file).exists())
-              next_idx = ov_start_idx + len(timed_overlays)
-
-              voice_idx = None
-              music_idx = None
-              if has_voice:
-                  cmd.extend(["-i", str(voice_file)])
-                  voice_idx = next_idx
-                  next_idx += 1
-              if has_music:
-                  cmd.extend(["-i", str(music_file)])
-                  music_idx = next_idx
-                  next_idx += 1
-
-              filters = [f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps}[vbase]"]
-              cur = "vbase"
-              for idx, (_, t0, t1) in enumerate(timed_overlays):
-                  in_lbl = f"{ov_start_idx + idx}:v"
-                  out_lbl = f"vov{idx}"
-                  filters.append(f"[{cur}][{in_lbl}]overlay=0:0:enable='between(t,{t0},{t1})':shortest=1[{out_lbl}]")
-                  cur = out_lbl
-
-              if voice_idx is not None and music_idx is not None:
-                  filters.append(f"[{voice_idx}:a]volume=1.0[va];[{music_idx}:a]volume=0.20[ma];[va][ma]amix=inputs=2:duration=first[aout]")
-              elif voice_idx is None and music_idx is None:
-                  cmd.extend(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
-                  filters.append(f"[{next_idx}:a]atrim=0:{duration},asetpts=PTS-STARTPTS[aout]")
-
-              cmd.extend(["-filter_complex", ";".join(filters), "-map", f"[{cur}]"])
-              if (voice_idx is not None and music_idx is not None) or (voice_idx is None and music_idx is None):
-                  cmd.extend(["-map", "[aout]"])
-              elif voice_idx is not None:
-                  cmd.extend(["-map", f"{voice_idx}:a"])
-              elif music_idx is not None:
-                  cmd.extend(["-map", f"{music_idx}:a"])
-
-              cmd.extend([
-                  "-t", str(duration),
-                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
-                  "-c:a", "aac", "-b:a", "128k",
-                  "-shortest",
-                  raw_main_path,
-              ])
-
-              proc = subprocess.run(cmd, capture_output=True, text=True)
-              main_ok = proc.returncode == 0 and Path(raw_main_path).exists()
-              intro_outro_meta = {}
-              if main_ok:
-                  wrapped_ok, intro_outro_meta = _prepend_and_append_intro_outro(raw_main_path, out_path, width, height, fps, intro_meta=intro_meta)
-                  tracker.update("effects/transitions.py", wrapped_ok, "Intro + Outro merged")
-                  if not wrapped_ok:
-                      Path(out_path).write_bytes(Path(raw_main_path).read_bytes())
-                      wrapped_ok = True
-              else:
-                  wrapped_ok = False
-              rendered_ok = main_ok and wrapped_ok
-              tracker.update("core/composer.py", rendered_ok, Path(out_path).name if rendered_ok else "Failed")
-
-              drive_result = upload_video_to_drive(out_path, mode=mode) if rendered_ok else {"uploaded": False, "error": "Render failed"}
-              tracker.update("temp/output.mp4", rendered_ok, out_path if rendered_ok else "Missing output")
-              tracker.finish(rendered_ok and bool(drive_result.get("uploaded")), f"Drive={'OK' if drive_result.get('uploaded') else 'Check'}")
-
-              return {
-                  "mode": mode,
-                  "lang": "trilingual",
-                  "spoken_language": "hi",
-                  "intro_meta": intro_meta,
-                  "duration_sec": duration,
-                  "intro_outro": intro_outro_meta,
-                  "words_per_language": 2,
-                  "chunks_count": len(aligned),
-                  "chunks": [{"ar": a, "hi": h, "en": e} for a, h, e in aligned],
-                  "output": out_path if Path(out_path).exists() else None,
-                  "gdrive": drive_result,
-                  "returncode": proc.returncode,
-                  "status": "ok" if rendered_ok else "render_error",
-                  "stderr_tail": (proc.stderr or "")[-600:],
-              }
           EOF
 
-      - name: "4. Commit & Push Complete Clean Codebase to Development"
+          # ==========================================
+          # 5. ENGINE COMPOSER & PIPELINE WORKER
+          # ==========================================
+          cat << 'EOF' > "$BASE/engine/composer_worker.py"
+          import random
+          from pathlib import Path
+          from engine.paths import TEMP_DIR, ensure_runtime_dirs
+          from engine.status import LiveStatusTracker
+          from engine.audio_utils_worker import get_audio_duration
+          from engine.ffmpeg_render_worker import render_final_mp4
+          from screen_elements.3_language.font_downloader_worker import download_all_fonts
+          from screen_elements.3_language.arabic_translator import to_arabic
+          from screen_elements.3_language.hindi_translator import to_hindi
+          from screen_elements.3_language.english_translator import to_english
+          from screen_elements.video_main.caption_worker import align_three_languages
+          from screen_elements.video_main.composer_image_worker import render_trilingual_frame
+          from screen_elements.cta_3_to_5sec.cta_maker_worker import create_cta_png
+          from providers.islamic_data.get_hadith_fetching import get_daily_hadith
+          from providers.tts_voice.elevenlabs_fetching import synth_elevenlabs
+          from providers.tts_voice.edge_tts_fetching import synth_edge_tts
+          from providers.stock_media.pexels_video_fetching import fetch_pexels
+          from providers.stock_media.pixabay_video_fetching import fetch_pixabay_vid
+          from providers.stock_media.coverr_fetching import fetch_coverr
+          from providers.stock_media.pixabay_music_fetching import fetch_music
+
+          def build_trilingual_video(mode: str, cfg: dict, live_send: bool = True) -> dict:
+              ensure_runtime_dirs()
+              download_all_fonts()
+              tracker = LiveStatusTracker(mode=mode, enabled=live_send)
+              tracker.update("Init", True, "Fonts & Directories Ready", force=True)
+
+              hadith = get_daily_hadith()
+              en_text = to_english(hadith.get("english", "The reward of deeds depends upon intentions."))
+              ar_text = hadith.get("arabic") or to_arabic(en_text)
+              hi_text = to_hindi(en_text)
+              tracker.update("Content", True, f"{hadith.get('book')} (AR/HI/EN)")
+
+              aligned = align_three_languages(ar_text, hi_text, en_text)
+              speech_hi = "। ".join(x[1] for x in aligned)
+
+              voice_path = str(TEMP_DIR / f"{mode}_voice.mp3")
+              voice_file = synth_elevenlabs(speech_hi, voice_path) or synth_edge_tts(speech_hi, voice_path)
+              tracker.update("Voice TTS", bool(voice_file), "Hindi Voice Ready")
+
+              voice_dur = get_audio_duration(voice_file, fallback=cfg["min_sec"])
+              cta_dur = 3.5
+              duration = round(min(cfg["max_sec"], max(cfg["min_sec"], voice_dur + cta_dur + 1.0)), 2)
+
+              music_path = str(TEMP_DIR / f"{mode}_music.mp3")
+              music_file = fetch_music(duration, music_path)
+
+              orientation = "landscape" if cfg["width"] > cfg["height"] else "portrait"
+              bg_path = str(TEMP_DIR / f"{mode}_bg.mp4")
+              fetchers = [lambda: fetch_pexels("islamic mosque night", bg_path, orientation), lambda: fetch_pixabay_vid("mosque night", bg_path, orientation), lambda: fetch_coverr("nature night", bg_path)]
+              random.shuffle(fetchers)
+              bg_file = next((f() for f in fetchers if f), None)
+              tracker.update("Stock Media", bool(bg_file), f"{orientation} | {duration}s")
+
+              overlays = []
+              speech_win = max(2.0, duration - cta_dur)
+              step = speech_win / max(1, len(aligned))
+              for idx, (a, h, e) in enumerate(aligned):
+                  png = TEMP_DIR / f"{mode}_chunk_{idx:03d}.png"
+                  render_trilingual_frame(png, cfg["width"], cfg["height"], a, h, e, idx)
+                  overlays.append((str(png), round(idx * step, 3), round((idx + 1) * step, 3)))
+
+              cta_png = str(TEMP_DIR / f"{mode}_cta.png")
+              create_cta_png(cta_png, cfg["width"], cfg["height"])
+              overlays.append((cta_png, round(duration - cta_dur, 3), duration))
+
+              if overlays:
+                  (TEMP_DIR / f"{mode}_preview_overlay.png").write_bytes(Path(overlays[0][0]).read_bytes())
+
+              out_mp4 = str(TEMP_DIR / f"{mode}_final_output.mp4")
+              ok = render_final_mp4(bg_file, overlays, voice_file, music_file, out_mp4, cfg["width"], cfg["height"], cfg["fps"], duration, cfg["crf"])
+              tracker.update("FFmpeg Render", ok, Path(out_mp4).name if ok else "Failed", force=True)
+
+              return {"status": "ok" if ok else "error", "mode": mode, "duration": duration, "output": out_mp4 if ok else None}
+          EOF
+
+          cat << 'EOF' > "$BASE/engine/pipeline_worker.py"
+          from engine.config import get_mode_config
+          from engine.composer_worker import build_trilingual_video
+
+          def execute_pipeline(mode: str, live_send: bool = True) -> dict:
+              cfg = get_mode_config(mode)
+              return build_trilingual_video(mode=mode, cfg=cfg, live_send=live_send)
+          EOF
+
+          # ==========================================
+          # 6. MEDIA DURATION RUNNERS & DRIVE UPLOADERS
+          # ==========================================
+          cat << 'EOF' > "$BASE/media/Long_3_to_10min/config.py"
+          MODE = "long"
+          EOF
+          cat << 'EOF' > "$BASE/media/Short_1_to_2min/config.py"
+          MODE = "short"
+          EOF
+          cat << 'EOF' > "$BASE/media/Story_50_to_55sec/config.py"
+          MODE = "story"
+          EOF
+
+          for pair in \
+            "Long_3_to_10min:long_upload_worker.py:long:GDRIVE_F_LONG_ID" \
+            "Short_1_to_2min:short_upload_worker.py:short:GDRIVE_F_SHORT_ID" \
+            "Story_50_to_55sec:story_upload_worker.py:story:GDRIVE_F_STORY_ID"; do
+            IFS=":" read -r folder up_file mode_key env_folder <<< "$pair"
+
+            cat << EOF > "$BASE/media/${folder}/${up_file}"
+          import json, os, urllib.parse, urllib.request
+          from pathlib import Path
+
+          def upload_to_drive(file_path: str) -> dict:
+              p = Path(file_path)
+              if not p.exists():
+                  return {"uploaded": False, "error": "File not found"}
+              cid, csec, rtok = os.getenv("GDRIVE_CLIENT_ID", ""), os.getenv("GDRIVE_CLIENT_SECRET", ""), os.getenv("GDRIVE_REFRESH_TOKEN", "")
+              fid = os.getenv("${env_folder}", "")
+              if not (cid and csec and rtok):
+                  return {"uploaded": False, "error": "Missing GDrive credentials"}
+              try:
+                  data = urllib.parse.urlencode({"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"}).encode()
+                  req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
+                  token = json.loads(urllib.request.urlopen(req, timeout=30).read().decode()).get("access_token")
+                  meta = {"name": p.name, **({"parents": [fid]} if fid else {})}
+                  boundary = "SawajBoundary778899"
+                  body = f"--{boundary}\r\nContent-Type: application/json\r\n\r\n{json.dumps(meta)}\r\n--{boundary}\r\nContent-Type: video/mp4\r\n\r\n".encode() + p.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+                  up_req = urllib.request.Request("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink", data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": f"multipart/related; boundary={boundary}"}, method="POST")
+                  res = json.loads(urllib.request.urlopen(up_req, timeout=240).read().decode())
+                  return {"uploaded": True, "file_id": res.get("id"), "link": res.get("webViewLink")}
+              except Exception as e:
+                  return {"uploaded": False, "error": str(e)}
+          EOF
+
+            cat << EOF > "$BASE/media/${folder}/runner_worker.py"
+          from engine.pipeline_worker import execute_pipeline
+          from media.${folder}.${up_file%.py} import upload_to_drive
+
+          def run(live_send: bool = True) -> dict:
+              res = execute_pipeline(mode="${mode_key}", live_send=live_send)
+              if res.get("status") == "ok" and res.get("output"):
+                  res["gdrive"] = upload_to_drive(res["output"])
+              return res
+          EOF
+          done
+
+          cat << 'EOF' > "$BASE/media/main_worker.py"
+          import argparse, json, os, sys
+          from pathlib import Path
+
+          VIDEO_ROOT = Path(__file__).resolve().parents[1]
+          if str(VIDEO_ROOT) not in sys.path:
+              sys.path.insert(0, str(VIDEO_ROOT))
+
+          from media.Long_3_to_10min.runner_worker import run as run_long
+          from media.Short_1_to_2min.runner_worker import run as run_short
+          from media.Story_50_to_55sec.runner_worker import run as run_story
+
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument("mode", nargs="?", default="story", choices=["long", "short", "story"])
+              args = parser.parse_args()
+              live = os.getenv("SEND_TELEGRAM", "true").strip().lower() == "true"
+
+              if args.mode == "long":
+                  out = run_long(live_send=live)
+              elif args.mode == "short":
+                  out = run_short(live_send=live)
+              else:
+                  out = run_story(live_send=live)
+
+              print(json.dumps(out, ensure_ascii=False))
+
+          if __name__ == "__main__":
+              main()
+          EOF
+
+          # ==========================================
+          # 7. AUTO-DOWNLOAD ALL 18 .TTF FONTS INTO ASSET/FONT/
+          # ==========================================
+          cd "$BASE"
+          PYTHONPATH="$PWD" python3 -c "from screen_elements.3_language.font_downloader_worker import download_all_fonts; download_all_fonts()"
+
+      - name: "4. Commit & Push New Video/ Architecture to Development"
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -2108,7 +1103,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Write full code across clean video structure without numbers"
+            git commit -m "Rebuild complete clean Video/ architecture with full modular code"
             AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
             git -c "http.extraheader=AUTHORIZATION: basic $AUTH_B64" push
             unset AUTH_B64
